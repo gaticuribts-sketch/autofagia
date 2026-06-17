@@ -1,0 +1,3325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defensa TFG - Fisiología de la Autofagia y Flavonoides</title>
+    <meta name="description" content="Simulación interactiva y comparativa del flujo autofágico celular canónico y el efecto regulador de flavonoides para la defensa del Trabajo de Fin de Grado.">
+    
+    <!-- Google Fonts: Outfit (modern, tech-scientific) y Fira Code (datos y métricas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js para las gráficas cinéticas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Enlace a estilos -->
+    <style>
+/* ==========================================================================
+   DISEÑO ESTÉTICO BIORENDER (FONDO CLARO) - FLUJO AUTOFÁGICO
+   ========================================================================== */
+
+/* Variables de Color (Esquema Claro Científico Profesional) */
+:root {
+    --bg-darkest: #F1F5F9;
+    --bg-dark: #FFFFFF;
+    --bg-panel: rgba(255, 255, 255, 0.85);
+    --border-color: #E2E8F0;
+    --border-glow: rgba(14, 165, 233, 0.2);
+    
+    /* Colores Moleculares (Paleta BioRender Suave) */
+    --color-membrane: #64748B;
+    --color-lc3-1: #4ADE80;
+    --color-lc3-2: #22C55E;
+    --color-p62: #EF4444;
+    --color-lysosome: #EC4899;
+    --color-mitochondria: #06B6D4;
+    --color-flavonoid: #EAB308;
+    --color-ros: #F97316;
+    --color-active-arrow: #0EA5E9;
+    --color-inhib-arrow: #EF4444;
+    
+    /* Colores de Interfaz */
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent-blue: #0ea5e9;
+    --accent-glow: rgba(14, 165, 233, 0.15);
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Estilos Generales y Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-darkest);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(14, 165, 233, 0.03) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.03) 0%, transparent 40%),
+        radial-gradient(rgba(15, 23, 42, 0.015) 1px, transparent 0);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Scrollbar Personalizado */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-darkest);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.15);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(15, 23, 42, 0.3);
+}
+
+/* Contenedor Principal */
+.app-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 15px;
+    gap: 15px;
+}
+
+/* ==========================================================================
+   HEADER CIENTÍFICO
+   ========================================================================== */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 24px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 0 10px rgba(14, 165, 233, 0.02);
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.logo-icon {
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 2px 4px rgba(14, 165, 233, 0.2));
+    animation: rotateLogo 20s linear infinite;
+}
+
+@keyframes rotateLogo {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.header-text h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--text-primary), var(--accent-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-text p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Selector de Modo (Navegación) */
+.mode-navigation {
+    display: flex;
+    gap: 8px;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all var(--transition-fast);
+}
+
+.nav-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.nav-btn:hover {
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.nav-btn.active {
+    color: #FFFFFF;
+    background: var(--accent-blue);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+}
+
+/* Interruptor Comparativo (Switch Slider) */
+.split-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #F1F5F9;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.switch-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.switch-container {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+}
+
+.switch-container input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #CBD5E1;
+    transition: .3s;
+    border-radius: 20px;
+}
+
+.switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+input:checked + .switch-slider {
+    background-color: var(--accent-blue);
+}
+
+input:checked + .switch-slider:before {
+    transform: translateX(20px);
+}
+
+/* ==========================================================================
+   ESPACIO DE TRABAJO Y PANELES
+   ========================================================================== */
+.app-main {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    flex: 1;
+    gap: 15px;
+    min-height: 0;
+}
+
+/* Paneles Laterales de Vidrio */
+.panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+    overflow-y: auto;
+    position: relative;
+}
+
+.panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+}
+
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+}
+
+.section-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Secciones de los Paneles */
+.panel-section {
+    border-top: 1px solid #F1F5F9;
+    padding-top: 15px;
+}
+
+.panel-section-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   CONTROLES DEL REPRODUCTOR (PASO A PASO)
+   ========================================================================== */
+.mode-controls-group {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.mode-controls-group.active {
+    display: flex;
+}
+
+.player-widget {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.player-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.player-btn {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: var(--text-secondary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.player-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.player-btn:hover {
+    background: rgba(14, 165, 233, 0.08);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15);
+}
+
+#player-play {
+    width: 48px;
+    height: 48px;
+    background: rgba(14, 165, 233, 0.08);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+}
+
+#player-play:hover {
+    background: var(--accent-blue);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+}
+
+.player-btn.play-active #pause-icon {
+    display: block;
+}
+.player-btn.play-active #play-icon {
+    display: none;
+}
+.player-btn:not(.play-active) #pause-icon {
+    display: none;
+}
+.player-btn:not(.play-active) #play-icon {
+    display: block;
+}
+
+.step-indicator {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.step-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+}
+
+.step-track {
+    height: 4px;
+    background: #E2E8F0;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.step-bar {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #38BDF8, var(--accent-blue));
+    box-shadow: 0 0 4px var(--accent-blue);
+    transition: width var(--transition-normal);
+}
+
+/* Tarjeta de Información */
+.info-card {
+    background: rgba(14, 165, 233, 0.03);
+    border: 1px solid rgba(14, 165, 233, 0.15);
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+}
+
+.info-card-body {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.molecular-details h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.molecular-list {
+    list-style: none;
+    font-size: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-secondary);
+}
+
+.molecular-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.molecular-list li::before {
+    content: '▪';
+    color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   DESLIZADORES Y CONTROLES DE FLAVONOIDES
+   ========================================================================== */
+.slider-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.slider-value {
+    font-family: 'Fira Code', monospace;
+    color: var(--color-flavonoid);
+    background: #FEF9C3;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.slider-value .unit {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+/* Estilos de Slider de Navegador */
+.custom-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: #E2E8F0;
+    outline: none;
+}
+
+.custom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: transform var(--transition-fast);
+}
+
+.custom-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+.yellow-slider::-webkit-slider-thumb {
+    background: var(--color-flavonoid);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 6px rgba(234, 179, 8, 0.4);
+}
+
+.red-slider::-webkit-slider-thumb {
+    background: var(--color-ros);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 6px rgba(249, 115, 22, 0.4);
+}
+
+.slider-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+/* Botón de Acción */
+.btn-action {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.05) 0%, rgba(234, 179, 8, 0.05) 100%);
+    border: 1px solid var(--color-flavonoid);
+    color: var(--text-primary);
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.1);
+    transition: all var(--transition-normal);
+}
+
+.btn-action:hover {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(234, 179, 8, 0.1) 100%);
+    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.2);
+    transform: translateY(-1px);
+}
+
+.btn-action .btn-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.action-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+    text-align: center;
+}
+
+/* Effect Badge Grid */
+.effect-cards-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.effect-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all var(--transition-fast);
+}
+
+.effect-badge.active {
+    color: var(--text-primary);
+    border-color: rgba(234, 179, 8, 0.4);
+    background: rgba(234, 179, 8, 0.05);
+}
+
+.badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background var(--transition-fast);
+}
+
+.effect-badge.active[data-effect="1"] .badge-dot { background: var(--color-flavonoid); }
+.effect-badge.active[data-effect="2"] .badge-dot { background: var(--color-lc3-2); }
+.effect-badge.active[data-effect="3"] .badge-dot { background: var(--color-lysosome); }
+.effect-badge.active[data-effect="4"] .badge-dot { background: var(--color-mitochondria); }
+
+
+/* ==========================================================================
+   LEYENDA CIENTÍFICA
+   ========================================================================== */
+.legend-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.legend-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.legend-symbol {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.sym-membrane { border: 2px solid var(--color-membrane); background: #E2E8F0; }
+.sym-lc3-1 { background: var(--color-lc3-1); border-radius: 50%; }
+.sym-lc3-2 { background: var(--color-lc3-2); }
+.sym-p62 { background: var(--color-p62); border-radius: 3px; }
+.sym-lysosome { border: 2px solid var(--color-lysosome); background: rgba(236, 72, 153, 0.15); border-radius: 50%; }
+.sym-mitochondria { border: 1.5px solid var(--color-mitochondria); background: rgba(6, 182, 212, 0.15); border-radius: 7px 4px 7px 4px; }
+.sym-flavonoid { background: var(--color-flavonoid); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+.sym-ros { background: var(--color-ros); clip-path: polygon(50% 0%, 80% 80%, 0% 40%); }
+
+/* ==========================================================================
+   SECCIÓN DE BIBLIOGRAFÍA (TFG)
+   ========================================================================== */
+.citations-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.citation-item {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+    background: #F8FAFC;
+    padding: 6px 10px;
+    border-left: 2.5px solid var(--accent-blue);
+    border-radius: 0 4px 4px 0;
+}
+
+.citation-item strong {
+    color: var(--text-primary);
+}
+
+
+/* ==========================================================================
+   LIENZO CENTRAL (VIEWPORT DEL CANVAS)
+   ========================================================================== */
+.viewport-container {
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02), 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+#cell-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Capa de Información Flotante */
+.viewport-overlay {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.step-tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.sim-status {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.status-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-lc3-2);
+    box-shadow: 0 0 6px var(--color-lc3-2);
+    animation: pulseGlow 1.5s infinite;
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 8px var(--color-lc3-2); }
+    100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+
+/* ==========================================================================
+   PANEL DERECHO: VÍAS DE SEÑALIZACIÓN Y GRÁFICAS
+   ========================================================================== */
+
+/* Diagrama de Vías de Señalización */
+.pathway-container {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 15px 10px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    position: relative;
+    min-height: 120px;
+}
+
+.pathway-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+.pathway-node {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'Fira Code', monospace;
+    cursor: help;
+    transition: all var(--transition-normal);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.pathway-node.active-sirt1 {
+    background: #FEF9C3;
+    border-color: var(--color-flavonoid);
+    color: #854D0E;
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.2);
+}
+
+.pathway-node.active-ampk {
+    background: #E0F2FE;
+    border-color: var(--accent-blue);
+    color: #0369A1;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.2);
+}
+
+.pathway-node.active-ulk1 {
+    background: #DCFCE7;
+    border-color: #22C55E;
+    color: #15803D;
+    box-shadow: 0 2px 6px rgba(34, 197, 94, 0.2);
+}
+
+.pathway-node.active-pi3k {
+    background: #E0F2FE;
+    border-color: var(--accent-blue);
+    color: #0369A1;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.2);
+}
+
+.pathway-node.inhibited {
+    background: #FEE2E2;
+    border-color: #F87171;
+    color: #B91C1C;
+    box-shadow: 0 1px 3px rgba(248, 113, 113, 0.1);
+}
+
+.pathway-node.inhibited.active {
+    background: #FEE2E2;
+    border-color: #EF4444;
+    color: #B91C1C;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+
+.pathway-legend {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 8px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.path-arrow-sample {
+    font-weight: 700;
+}
+
+.active-arrow { color: var(--color-active-arrow); }
+.inhib-arrow { color: var(--color-inhib-arrow); }
+
+/* Gráficas analíticas */
+.chart-container {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px;
+    height: 125px;
+    position: relative;
+}
+
+/* ==========================================================================
+   DISEÑO RESPONSIVO
+   ========================================================================== */
+@media (max-width: 1200px) {
+    .app-main {
+        grid-template-columns: 300px 1fr;
+    }
+    
+    #panel-analytics {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        height: auto;
+        max-height: none;
+    }
+    
+    .panel-section {
+        flex: 1;
+        border-top: none;
+        padding-top: 0;
+    }
+    
+    .signaling-section {
+        border-right: 1px solid #E2E8F0;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 900px) {
+    .app-main {
+        grid-template-columns: 1fr;
+    }
+    
+    .app-wrapper {
+        height: auto;
+    }
+    
+    .viewport-container {
+        height: 500px;
+    }
+    
+    #panel-analytics {
+        flex-direction: column;
+    }
+    
+    .signaling-section {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-header {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 16px;
+        text-align: center;
+    }
+    .header-logo {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .logo-icon {
+        width: 38px;
+        height: 38px;
+    }
+    .header-text h1 {
+        font-size: 1.25rem;
+    }
+    .header-controls {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    .mode-navigation {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .nav-btn {
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 8px 4px;
+    }
+    .split-switch-wrapper {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .app-main {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .viewport-container {
+        order: -1; /* Mover el canvas al principio de todo en móvil */
+        height: 480px; /* Tamaño del viewport adaptado a móvil */
+    }
+    .panel {
+        height: auto;
+        max-height: none;
+        overflow-y: visible;
+        padding: 15px;
+    }
+}
+
+</style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- HEADER CIENTÍFICO -->
+        <header class="app-header">
+            <div class="header-logo">
+                <svg viewBox="0 0 100 100" class="logo-icon">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#logo-gradient)" stroke-width="6" stroke-dasharray="200 40" />
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="#39FF14" stroke-width="3" stroke-dasharray="140 20" />
+                    <circle cx="50" cy="50" r="15" fill="rgba(255,0,127,0.3)" />
+                    <path d="M 50 15 A 35 35 0 0 1 85 50" fill="none" stroke="#EAB308" stroke-width="4" stroke-linecap="round" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0EA5E9" />
+                            <stop offset="100%" stop-color="#EC4899" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="header-text">
+                    <h1>Fisiología de la Autofagia Celular</h1>
+                    <p>Visualizador interactivo y comparativo del flujo autofágico basal vs regulado por flavonoides</p>
+                </div>
+            </div>
+            
+            <!-- CONTROLES Y NAVEGACIÓN -->
+            <div class="header-controls">
+                <!-- Selector de Modo -->
+                <nav class="mode-navigation">
+                    <button id="btn-mode-canonical" class="nav-btn active" aria-selected="true">
+                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                        Flujo Canónico (Paso a Paso)
+                    </button>
+                    <button id="btn-mode-flavonoid" class="nav-btn" aria-selected="false">
+                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        Intervención de Flavonoides
+                    </button>
+                </nav>
+
+                <!-- Interruptor Comparativo (Split Screen) -->
+                <div class="split-switch-wrapper" id="comparative-switch-wrapper">
+                    <span class="switch-label">Modo Comparativo</span>
+                    <label class="switch-container">
+                        <input type="checkbox" id="chk-comparative">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <!-- ESPACIO DE TRABAJO PRINCIPAL -->
+        <main class="app-main">
+            <!-- PANEL IZQUIERDO: INFORMACIÓN Y CONTROLES -->
+            <aside class="panel panel-left" id="panel-controls">
+                
+                <!-- MODO CANÓNICO (PASO A PASO) -->
+                <div id="controls-canonical" class="mode-controls-group active">
+                    <h2 class="section-title">El Flujo Canónico</h2>
+                    <p class="section-desc">Secuencia molecular de formación del autofagosoma, secuestro de carga y digestión lisosomal.</p>
+                    
+                    <!-- Player Controls -->
+                    <div class="player-widget">
+                        <div class="player-controls">
+                            <button id="player-prev" class="player-btn" title="Paso anterior">
+                                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+                            <button id="player-play" class="player-btn play-active" title="Reproducir/Pausar">
+                                <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="pause-icon" viewBox="0 0 24 24" class="hidden"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <button id="player-next" class="player-btn" title="Paso siguiente">
+                                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                        </div>
+                        
+                        <div class="step-indicator">
+                            <span class="step-badge">Paso <span id="current-step-num">1</span> de 4</span>
+                            <div class="step-track">
+                                <div class="step-bar" id="step-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step Descriptions Card -->
+                    <div class="info-card" id="step-info-card">
+                        <h3 class="info-card-title" id="step-title">Inducción y Control Metabólico</h3>
+                        <div class="info-card-body" id="step-text">
+                            Cargando descripción...
+                        </div>
+                        
+                        <div class="molecular-details">
+                            <h4>Componentes Clave en esta fase:</h4>
+                            <ul class="molecular-list" id="step-molecules">
+                                <!-- Se llena dinámicamente -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODO FLAVONOIDES -->
+                <div id="controls-flavonoid" class="mode-controls-group">
+                    <h2 class="section-title">Regulación Fitoquímica</h2>
+                    <p class="section-desc">Modulación de la autofagia mediante flavonoides (rutina/quercetina) como miméticos de restricción calórica.</p>
+                    
+                    <div class="slider-widget">
+                        <div class="slider-header">
+                            <span class="slider-label">Dosis de Rutina / Quercetina</span>
+                            <span class="slider-value" id="val-rutin">0 <span class="unit">μM</span></span>
+                        </div>
+                        <input type="range" id="slider-rutin" min="0" max="100" value="0" class="custom-slider yellow-slider">
+                        <span class="slider-desc">Induce SIRT1, activa AMPK e hiperactiva ULK1. Promueve el acoplamiento ATG12-ATG5.</span>
+                    </div>
+
+                    <div class="slider-widget">
+                        <div class="slider-header">
+                            <span class="slider-label">Estrés Oxidativo (ROS Celular)</span>
+                            <span class="slider-value" id="val-ros" style="color: #F97316;">0 <span class="unit">%</span></span>
+                        </div>
+                        <input type="range" id="slider-ros" min="0" max="100" value="20" class="custom-slider red-slider">
+                        <span class="slider-desc">Los radicales libres dañan la membrana del lisosoma, bloqueando la fusión autolisosomal.</span>
+                    </div>
+                    
+                    <div class="action-widget">
+                        <button id="btn-trigger-mitophagy" class="btn-action">
+                            <svg viewBox="0 0 24 24" class="btn-icon"><path d="M19.03 3.57c-1.11-1.11-2.91-1.11-4.02 0l-1.35 1.35-3.8-3.8c-.39-.39-1.02-.39-1.41 0L7.02 2.55c-.39.39-.39 1.02 0 1.41l3.79 3.79-6.49 6.49c-.39.39-.39 1.02 0 1.41l2.12 2.12c.39.39 1.02.39 1.41 0l6.49-6.49 3.79 3.79c.39.39 1.02.39 1.41 0l1.41-1.41c.39-.39.39-1.02 0-1.41l-3.79-3.79 1.35-1.35c1.11-1.12 1.11-2.92.03-4.04zM6.67 15.66l-1.41-1.41 6.07-6.07 1.41 1.41-6.07 6.07z"/></svg>
+                            Inducir Hormesis Mitocondrial (Rutina)
+                        </button>
+                        <p class="action-desc">Simula un leak de protones leve, induciendo fisión por DRP1 y mitofagia selectiva.</p>
+                    </div>
+
+                    <div class="effect-cards-container">
+                        <div class="effect-badge" data-effect="1">
+                            <div class="badge-dot"></div>
+                            <span>E1: Aceleración de Inducción</span>
+                        </div>
+                        <div class="effect-badge" data-effect="2">
+                            <div class="badge-dot"></div>
+                            <span>E2: Potenciación de Elongación</span>
+                        </div>
+                        <div class="effect-badge" data-effect="3">
+                            <div class="badge-dot"></div>
+                            <span>E3: Protección Lisosomal</span>
+                        </div>
+                        <div class="effect-badge" data-effect="4">
+                            <div class="badge-dot"></div>
+                            <span>E4: Mitofagia Selectiva</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEYENDA MOLECULAR GENERAL -->
+                <div class="panel-section legend-section">
+                    <h3 class="panel-section-title">Leyenda Molecular</h3>
+                    <ul class="legend-list">
+                        <li>
+                            <span class="legend-symbol sym-membrane"></span>
+                            <span class="legend-name">Membrana del Fagóforo / Bicapa Lipídica</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-lc3-1"></span>
+                            <span class="legend-name">LC3-I (Citosólico, Inactivo)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-lc3-2"></span>
+                            <span class="legend-name">LC3-II (Lipidado en Membrana)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-p62"></span>
+                            <span class="legend-name">p62 / SQSTM1 (Receptor de Carga)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-lysosome"></span>
+                            <span class="legend-name">Lisosoma (Membrana con LAMP1)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-mitochondria"></span>
+                            <span class="legend-name">Mitocondria (Crestas tridimensionales)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-flavonoid"></span>
+                            <span class="legend-name">Estructura de Flavonoide (Rutina)</span>
+                        </li>
+                        <li>
+                            <span class="legend-symbol sym-ros"></span>
+                            <span class="legend-name">ROS (Radicales Libres de Oxígeno)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- REFERENCIAS BIBLIOGRÁFICAS ACADÉMICAS -->
+                <div class="panel-section bibliography-section">
+                    <h3 class="panel-section-title">Referencias Académicas (TFG)</h3>
+                    <div class="citations-container">
+                        <p class="citation-item"><strong>[1] Klionsky DJ, et al.</strong> Guidelines for the use and interpretation of assays for monitoring autophagy (4th edition). <em>Autophagy</em>. 2021.</p>
+                        <p class="citation-item"><strong>[2] Mizushima N, Levine B.</strong> Autophagy in mammalian development and differentiation. <em>Nat Cell Biol</em>. 2010.</p>
+                        <p class="citation-item"><strong>[3] Zhang Y, et al.</strong> SIRT1/AMPK pathway activation by rutin mitigates oxidative stress-induced lysosomal dysfunction. <em>Food Chem Toxicol</em>. 2017.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- LIENZO CENTRAL (CANVAS DE ANIMACIÓN CELULAR) -->
+            <section class="viewport-container">
+                <!-- Capa de vidrio flotante para alertas y estados -->
+                <div class="viewport-overlay">
+                    <div id="step-tooltip" class="step-tooltip">
+                        Paso 1: Inducción
+                    </div>
+                    <div id="simulation-status" class="sim-status">
+                        <span class="status-pulse"></span>
+                        <span id="status-text">Simulación en curso</span>
+                    </div>
+                </div>
+                
+                <canvas id="cell-canvas"></canvas>
+            </section>
+
+            <!-- PANEL DERECHO: VÍAS DE SEÑALIZACIÓN Y GRÁFICAS -->
+            <aside class="panel panel-right" id="panel-analytics">
+                <!-- VÍA DE SEÑALIZACIÓN (BIOCHEMICAL PATHWAY DIAGRAM) -->
+                <div class="panel-section signaling-section">
+                    <h3 class="panel-section-title">Vía de Señalización Lógica</h3>
+                    
+                    <div class="pathway-container">
+                        <!-- Nodo Nutrientes / AMPK / SIRT1 -->
+                        <div class="pathway-column">
+                            <div class="pathway-node" id="node-sirt1" data-tooltip="SIRT1: Deacetilasa activada por Rutina">SIRT1</div>
+                            <div class="pathway-node" id="node-ampk" data-tooltip="AMPK: Sensor energético activado por estrés o falta de ATP">AMPK</div>
+                        </div>
+                        
+                        <!-- Conexiones e interacciones intermedias -->
+                        <div class="pathway-column">
+                            <div class="pathway-node inhibited" id="node-mtorc1" data-tooltip="mTORC1: Complejo represor de la autofagia en abundancia de nutrientes">mTORC1</div>
+                        </div>
+                        
+                        <!-- Complejos efectores -->
+                        <div class="pathway-column">
+                            <div class="pathway-node" id="node-ulk1" data-tooltip="ULK1: Complejo iniciador de la nucleación vesicular">ULK1</div>
+                            <div class="pathway-node" id="node-pi3k" data-tooltip="PI3K Clase III (VPS34/Beclin-1): Produce PI3P en el omegasoma">PI3K-III</div>
+                        </div>
+                    </div>
+                    
+                    <div class="pathway-legend">
+                        <span class="path-leg-item"><span class="path-arrow-sample active-arrow">➔</span> Activación</span>
+                        <span class="path-leg-item"><span class="path-arrow-sample inhib-arrow">⊣</span> Inhibición</span>
+                    </div>
+                </div>
+
+                <!-- GRÁFICAS EN TIEMPO REAL -->
+                <div class="panel-section charts-section">
+                    <h3 class="panel-section-title">Cinética Molecular Analítica</h3>
+                    
+                    <div class="chart-container">
+                        <canvas id="chart-lipid-ratio"></canvas>
+                    </div>
+                    
+                    <div class="chart-container" style="margin-top: 15px;">
+                        <canvas id="chart-clearance-flux"></canvas>
+                    </div>
+                    
+                    <div class="chart-container" style="margin-top: 15px;">
+                        <canvas id="chart-lysosome-health"></canvas>
+                    </div>
+
+                    <!-- Botón de Exportar Datos para el TFG -->
+                    <button id="btn-export-data" class="btn-action" style="margin-top: 18px; border-color: var(--accent-blue); background: rgba(14, 165, 233, 0.05); box-shadow: none;">
+                        <svg viewBox="0 0 24 24" class="btn-icon" style="fill: var(--accent-blue);"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/></svg>
+                        Exportar Datos Cinéticos (TFG)
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Scripts de la simulación -->
+    <script>
+/**
+ * app.js (Edición TFG Defensa - Visuales BioRender y Doble Simulación)
+ * Orquestador de simulación celular con modo comparativo split-screen,
+ * red de microtúbulos, puentes SNARE, indicadores científicos y exportador de datos.
+ */
+
+// ==========================================================================
+// 1. MODELO MATEMÁTICO Y CINÉTICO CELULAR (CellSimulation)
+// ==========================================================================
+class CellSimulation {
+    constructor(minX = 30, maxX = 770, nucleusX = 400) {
+        this.minX = minX;
+        this.maxX = maxX;
+        this.nucleusX = nucleusX;
+        this.canvasHeight = 500;
+        this.minY = 30;
+        this.maxY = 470;
+
+        // Variables de Control
+        this.rutin = 0;       
+        this.ros = 20;        
+        this.mitophagyRequested = false;
+        this.currentMode = 'canonical';
+        this.comparativeMode = false;
+
+        // Estados del Eje de Señalización (0.0 a 1.0)
+        this.sirt1 = 0;
+        this.ampk = 0.15;
+        this.mtorc1 = 0.85;
+        this.ulk1 = 0.05;
+        this.pi3k_vps34 = 0.05;
+        this.atg_complex = 0.05;
+
+        // Pools Moleculares
+        this.lc3_i = 300;
+        this.lc3_ii = 0;
+        this.total_lc3 = 300;
+        
+        // Métricas
+        this.lysosome_health = 100;
+        this.cargo_total = 0;
+        this.cargo_degraded = 0;
+        this.clearance_flux = 0;
+        this.nrf2_nucleus_ratio = 0;
+
+        // Historiales cinéticos
+        this.historyLength = 50;
+        this.historyLipid = Array(this.historyLength).fill(0);
+        this.historyClearance = Array(this.historyLength).fill(0);
+        this.historyLysosome = Array(this.historyLength).fill(100);
+
+        // Colección de Entidades
+        this.particles = [];
+        this.mitochondria = [];
+        this.lysosomes = [];
+        this.phagophores = [];
+        this.drp1Ring = null;
+
+        // Control de Paso Canónico (Guía Interactiva)
+        this.canonicalStep = 1;
+        this.isPlayingCanonical = true;
+        
+        this.canonicalPhagophore = {
+            x: this.nucleusX - 50,
+            y: 210,
+            r: 10,
+            maxR: 45,
+            progress: 0,
+            targetProgress: 0,
+            state: 'nucleating',
+            cargo: { type: 'damaged-mitochondria', size: 16 },
+            lc3_ii: 0,
+            p62: 0,
+            fuseTimer: 0,
+            startX: this.nucleusX - 50,
+            startY: 210
+        };
+
+        this.initEntities();
+    }
+
+    initEntities() {
+        let center = this.nucleusX;
+        let width = this.maxX - this.minX;
+        let left = this.minX;
+        let scaleMult = width / 740; // Escalar distancias según el ancho del panel
+        let hScale = this.canvasHeight / 500; // Multiplicador de escala vertical
+
+        // Mitocondrias distribuidas en base al centro
+        this.mitochondria = [
+            { id: 1, x: center - 130 * scaleMult, y: 170 * hScale, rX: 28 * Math.min(1.0, scaleMult*1.2), rY: 14 * Math.min(1.0, scaleMult*1.2), angle: 0.2, state: 'healthy', health: 100, ubiquitinated: false, p62Bound: 0 },
+            { id: 2, x: center + 140 * scaleMult, y: 150 * hScale, rX: 26 * Math.min(1.0, scaleMult*1.2), rY: 13 * Math.min(1.0, scaleMult*1.2), angle: -0.5, state: 'healthy', health: 100, ubiquitinated: false, p62Bound: 0 },
+            { id: 3, x: center - 100 * scaleMult, y: 390 * hScale, rX: 30 * Math.min(1.0, scaleMult*1.2), rY: 15 * Math.min(1.0, scaleMult*1.2), angle: 0.9, state: 'healthy', health: 100, ubiquitinated: false, p62Bound: 0 },
+            { id: 4, x: center + 180 * scaleMult, y: 360 * hScale, rX: 27 * Math.min(1.0, scaleMult*1.2), rY: 14 * Math.min(1.0, scaleMult*1.2), angle: -0.1, state: 'healthy', health: 100, ubiquitinated: false, p62Bound: 0 }
+        ];
+
+        // Lisosomas distribuidos en base al centro
+        this.lysosomes = [
+            { x: center + 10 * scaleMult, y: 280 * hScale, r: 22 * Math.min(1.0, scaleMult*1.1), health: 100 },
+            { x: center + 100 * scaleMult, y: 330 * hScale, r: 20 * Math.min(1.0, scaleMult*1.1), health: 100 },
+            { x: center + 50 * scaleMult, y: 410 * hScale, r: 24 * Math.min(1.0, scaleMult*1.1), health: 100 }
+        ];
+
+        // Partículas citoplasmáticas limitadas a la zona de la célula
+        this.particles = [];
+        let numParts = (width > 400) ? 40 : 18;
+        for (let i = 0; i < numParts; i++) {
+            this.particles.push({
+                type: 'lc3-i',
+                x: left + 20 + Math.random() * (width - 40),
+                y: this.minY + Math.random() * (this.maxY - this.minY),
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: (Math.random() - 0.5) * 0.8,
+                color: '#4ADE80'
+            });
+        }
+
+        // Reiniciar vesícula canónica
+        this.canonicalPhagophore.x = center - 50 * scaleMult;
+        this.canonicalPhagophore.y = 210 * hScale;
+        this.canonicalPhagophore.startX = center - 50 * scaleMult;
+        this.canonicalPhagophore.startY = 210 * hScale;
+        this.canonicalPhagophore.progress = 0;
+        this.canonicalPhagophore.targetProgress = 0;
+        this.canonicalPhagophore.state = 'nucleating';
+        this.canonicalPhagophore.fuseTimer = 0;
+        this.canonicalPhagophore.lc3_ii = 0;
+        this.canonicalPhagophore.p62 = 0;
+        
+        this.phagophores = [];
+        this.drp1Ring = null;
+    }
+
+    update(dt) {
+        if (this.currentMode === 'canonical') {
+            this.updateCanonical(dt);
+        } else {
+            this.updateFlavonoidSimulation(dt);
+        }
+        this.updateHistory();
+    }
+
+    updateCanonical(dt) {
+        let center = this.nucleusX;
+        let scaleMult = (this.maxX - this.minX) / 740;
+
+        switch(this.canonicalStep) {
+            case 1:
+                this.sirt1 = 0; this.ampk = 0.85; this.mtorc1 = 0.08; this.ulk1 = 0.92; this.pi3k_vps34 = 0.05; this.atg_complex = 0.05;
+                this.canonicalPhagophore.targetProgress = 0.0;
+                break;
+            case 2:
+                this.sirt1 = 0; this.ampk = 0.85; this.mtorc1 = 0.05; this.ulk1 = 0.95; this.pi3k_vps34 = 0.9; this.atg_complex = 0.05;
+                this.canonicalPhagophore.targetProgress = 0.25;
+                break;
+            case 3:
+                this.sirt1 = 0; this.ampk = 0.85; this.mtorc1 = 0.05; this.ulk1 = 0.95; this.pi3k_vps34 = 0.95; this.atg_complex = 0.85;
+                this.canonicalPhagophore.targetProgress = 0.75;
+                break;
+            case 4:
+                this.sirt1 = 0; this.ampk = 0.85; this.mtorc1 = 0.05; this.ulk1 = 0.9; this.pi3k_vps34 = 0.8; this.atg_complex = 0.8;
+                this.canonicalPhagophore.targetProgress = 1.0;
+                break;
+        }
+
+        // Animar partículas libres
+        this.particles.forEach(p => {
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            if (p.x < this.minX + 15 || p.x > this.maxX - 15) p.vx *= -1;
+            if (p.y < this.minY + 10 || p.y > this.maxY - 10) p.vy *= -1;
+        });
+
+        let ph = this.canonicalPhagophore;
+
+        if (this.isPlayingCanonical) {
+            if (this.canonicalStep < 4) {
+                ph.progress += (ph.targetProgress - ph.progress) * 0.08 * dt;
+                ph.state = ph.progress > 0.25 ? 'elongating' : 'nucleating';
+                ph.r = 10 + ph.progress * (ph.maxR - 10);
+                ph.lc3_ii = Math.floor(ph.progress * 18);
+                ph.p62 = Math.floor(ph.progress * 8);
+                
+                let dx = ph.startX - ph.x;
+                let dy = ph.startY - ph.y;
+                ph.x += dx * 0.1 * dt;
+                ph.y += dy * 0.1 * dt;
+            } 
+            else {
+                // Paso 4: Cierre, transporte en microtúbulos y fusión
+                if (ph.progress < 1.0) {
+                    ph.progress += 0.03 * dt;
+                    if (ph.progress >= 1.0) {
+                        ph.progress = 1.0;
+                        ph.state = 'closed';
+                    }
+                    ph.r = 10 + ph.progress * (ph.maxR - 10);
+                    ph.lc3_ii = Math.floor(ph.progress * 18);
+                    ph.p62 = Math.floor(ph.progress * 8);
+                }
+
+                if (ph.state === 'closed') {
+                    // Viajar al primer lisosoma siguiendo microtúbulos
+                    let targetLys = this.lysosomes[0];
+                    let dx = targetLys.x - ph.x;
+                    let dy = targetLys.y - ph.y;
+                    let dist = Math.hypot(dx, dy);
+
+                    if (dist > targetLys.r + 5) {
+                        ph.x += (dx / dist) * 1.8 * dt;
+                        ph.y += (dy / dist) * 1.8 * dt;
+                    } else {
+                        ph.state = 'fusing';
+                        ph.fuseTimer = 1.0;
+                    }
+                }
+
+                if (ph.state === 'fusing') {
+                    ph.fuseTimer -= 0.015 * dt;
+                    if (ph.fuseTimer <= 0) {
+                        ph.x = ph.startX;
+                        ph.y = ph.startY;
+                        ph.progress = 0.75;
+                        ph.state = 'elongating';
+                        this.cargo_degraded++;
+                        this.cargo_total++;
+                    }
+                }
+            }
+        }
+        
+        this.lc3_ii = ph.lc3_ii;
+        this.lc3_i = this.total_lc3 - this.lc3_ii;
+        if (this.cargo_total > 0) {
+            this.clearance_flux = (this.cargo_degraded / this.cargo_total) * 100;
+        }
+    }
+
+    updateFlavonoidSimulation(dt) {
+        let left = this.minX;
+        let width = this.maxX - this.minX;
+
+        // Modelado matemático
+        this.sirt1 = this.rutin / 100;
+        this.ampk = Math.min(1.0, this.sirt1 * 0.75 + (this.ros / 100) * 0.35);
+        this.mtorc1 = Math.max(0.0, 0.9 - this.ampk * 1.6);
+        this.ulk1 = Math.max(0.0, Math.min(1.0, 1.1 - this.mtorc1 * 1.2));
+        this.pi3k_vps34 = this.ulk1 * 0.95;
+        this.atg_complex = Math.min(1.0, 0.2 + this.sirt1 * 0.8);
+
+        if (this.sirt1 > 0.1) {
+            this.nrf2_nucleus_ratio = Math.min(1.0, this.nrf2_nucleus_ratio + dt * 0.003 * this.sirt1);
+        } else {
+            this.nrf2_nucleus_ratio = Math.max(0.0, this.nrf2_nucleus_ratio - dt * 0.005);
+        }
+
+        // Lluvia de flavonoides
+        if (this.rutin > 5 && Math.random() < (this.rutin / 100) * 0.2) {
+            this.particles.push({
+                type: 'flavonoid',
+                x: left + Math.random() * width,
+                y: -10,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: 1.0 + Math.random() * 1.5,
+                color: '#EAB308'
+            });
+        }
+
+        // ROS
+        if (this.ros > 10 && Math.random() < (this.ros / 100) * 0.3) {
+            let srcMito = this.mitochondria[Math.floor(Math.random() * this.mitochondria.length)];
+            let sx = srcMito ? srcMito.x : this.nucleusX;
+            let sy = srcMito ? srcMito.y : 200;
+            this.particles.push({
+                type: 'ros',
+                x: sx + (Math.random() - 0.5) * 20,
+                y: sy + (Math.random() - 0.5) * 20,
+                vx: (Math.random() - 0.5) * 2.0,
+                vy: (Math.random() - 0.5) * 2.0,
+                color: '#F97316'
+            });
+        }
+
+        // Colisiones
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            let p = this.particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            
+            if (p.x < this.minX + 15 || p.x > this.maxX - 15) p.vx *= -1;
+            if (p.y < this.minY || p.y > this.maxY) {
+                if (p.type === 'flavonoid' && p.y > this.maxY) {
+                    this.particles.splice(i, 1);
+                    continue;
+                }
+                p.vy *= -1;
+            }
+
+            if (p.type === 'ros') {
+                for (let j = this.particles.length - 1; j >= 0; j--) {
+                    let pFlav = this.particles[j];
+                    if (pFlav.type === 'flavonoid') {
+                        let d = Math.hypot(p.x - pFlav.x, p.y - pFlav.y);
+                        if (d < 15) {
+                            this.particles.splice(i, 1);
+                            this.particles.splice(j > i ? j - 1 : j, 1);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Daño/protección lisosomal
+        let protection = Math.min(1.0, this.sirt1 * 0.65 + this.nrf2_nucleus_ratio * 0.45);
+        this.lysosome_health = 100;
+        
+        this.lysosomes.forEach(lys => {
+            let rosHit = 0;
+            this.particles.forEach(p => {
+                if (p.type === 'ros') {
+                    let d = Math.hypot(p.x - lys.x, p.y - lys.y);
+                    if (d < lys.r + 5) rosHit++;
+                }
+            });
+
+            let damage = (rosHit * 0.18) * (1.0 - protection * 0.96);
+            lys.health = Math.max(10, lys.health - damage + dt * 0.06);
+            if (lys.health < this.lysosome_health) {
+                this.lysosome_health = lys.health;
+            }
+        });
+
+        // Nucleación de vesículas
+        let nucleateRate = this.ulk1 * 0.005;
+        if (Math.random() < nucleateRate && this.phagophores.length < 4) {
+            let targetMito = this.mitochondria.find(m => m.state === 'damaged' && !m.ubiquitinated);
+            let px = left + 50 + Math.random() * (width - 100);
+            let hScale = this.canvasHeight / 500;
+            let py = (100 + Math.random() * 250) * hScale;
+            
+            if (targetMito) {
+                px = targetMito.x;
+                py = targetMito.y;
+                targetMito.ubiquitinated = true;
+            }
+
+            this.phagophores.push({
+                x: px, y: py,
+                r: 10, maxR: 32 + Math.random() * 8,
+                progress: 0,
+                state: 'nucleating',
+                cargo: targetMito ? { type: 'mitochondria', id: targetMito.id, size: targetMito.rX } : { type: 'waste', size: 10 },
+                lc3_ii: 0, p62: 0,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: (Math.random() - 0.5) * 0.4,
+                fuseTimer: 0
+            });
+            this.cargo_total++;
+        }
+
+        // Elongación y fusión
+        this.lc3_ii = 0;
+        for (let i = this.phagophores.length - 1; i >= 0; i--) {
+            let ph = this.phagophores[i];
+            
+            if (ph.state === 'nucleating' || ph.state === 'elongating') {
+                ph.state = 'elongating';
+                let speed = dt * 0.003 * (1.0 + this.atg_complex * 2.0);
+                ph.progress += speed;
+                ph.r = 10 + ph.progress * (ph.maxR - 10);
+                ph.lc3_ii = Math.floor(ph.progress * 18);
+                ph.p62 = Math.floor(ph.progress * 8);
+
+                if (ph.cargo.type === 'mitochondria') {
+                    let mito = this.mitochondria.find(m => m.id === ph.cargo.id);
+                    if (mito) {
+                        ph.x = mito.x; ph.y = mito.y;
+                        mito.p62Bound = ph.p62;
+                    }
+                }
+
+                if (ph.progress >= 1.0) {
+                    ph.state = 'closed';
+                    ph.progress = 1.0;
+                    if (ph.cargo.type === 'mitochondria') {
+                        let mito = this.mitochondria.find(m => m.id === ph.cargo.id);
+                        if (mito) mito.state = 'engulfed';
+                    }
+                }
+            } 
+            else if (ph.state === 'closed') {
+                ph.x += ph.vx * dt; ph.y += ph.vy * dt;
+                if (ph.x < this.minX + 15 || ph.x > this.maxX - 15) ph.vx *= -1;
+                if (ph.y < this.minY + 20 || ph.y > this.maxY - 20) ph.vy *= -1;
+
+                // Bloqueado si el lisosoma colapsa por ROS
+                if (this.lysosome_health > 30) {
+                    let targetLys = null;
+                    let minDist = Infinity;
+                    this.lysosomes.forEach(lys => {
+                        let d = Math.hypot(ph.x - lys.x, ph.y - lys.y);
+                        if (d < minDist) { minDist = d; targetLys = lys; }
+                    });
+
+                    if (targetLys) {
+                        let dx = targetLys.x - ph.x;
+                        let dy = targetLys.y - ph.y;
+                        ph.x += (dx / minDist) * 1.0 * dt;
+                        ph.y += (dy / minDist) * 1.0 * dt;
+
+                        if (minDist < ph.r + targetLys.r + 5) {
+                            ph.state = 'fusing';
+                            ph.fuseTimer = 1.0;
+                            ph.vx = 0; ph.vy = 0;
+                        }
+                    }
+                }
+            } 
+            else if (ph.state === 'fusing') {
+                ph.fuseTimer -= dt * 0.015;
+                if (ph.fuseTimer <= 0) {
+                    if (ph.cargo.type === 'mitochondria') {
+                        let idx = this.mitochondria.findIndex(m => m.id === ph.cargo.id);
+                        if (idx !== -1) this.mitochondria.splice(idx, 1);
+                    }
+                    this.phagophores.splice(i, 1);
+                    this.cargo_degraded++;
+                    continue;
+                }
+            }
+            this.lc3_ii += ph.lc3_ii;
+        }
+
+        this.lc3_i = Math.max(0, this.total_lc3 - this.lc3_ii);
+        if (this.cargo_total > 0) {
+            this.clearance_flux = (this.cargo_degraded / this.cargo_total) * 100;
+        }
+
+        // Mitofagia / Hormesis por rutina
+        if (this.mitophagyRequested && !this.drp1Ring) {
+            let targetMito = this.mitochondria.find(m => m.state === 'healthy');
+            if (targetMito) {
+                targetMito.state = 'depolarizing';
+                targetMito.health = 70;
+                
+                this.drp1Ring = {
+                    x: targetMito.x, y: targetMito.y,
+                    mitoId: targetMito.id,
+                    radius: targetMito.rX + 8,
+                    thickness: 2, progress: 0
+                };
+            }
+            this.mitophagyRequested = false;
+        }
+
+        // Anillo de fisión DRP1
+        if (this.drp1Ring) {
+            let targetMito = this.mitochondria.find(m => m.id === this.drp1Ring.mitoId);
+            if (targetMito) {
+                this.drp1Ring.progress += dt * 0.018;
+                this.drp1Ring.radius = Math.max(3, (targetMito.rX + 8) * (1.0 - this.drp1Ring.progress));
+                this.drp1Ring.thickness = 1.5 + this.drp1Ring.progress * 5.0;
+
+                if (this.drp1Ring.progress >= 1.0) {
+                    let idx = this.mitochondria.findIndex(m => m.id === targetMito.id);
+                    this.mitochondria.splice(idx, 1);
+
+                    this.mitochondria.push(
+                        { id: Date.now(), x: targetMito.x - 14, y: targetMito.y, rX: 13 * scaleMult, rY: 9 * scaleMult, angle: targetMito.angle - 0.25, state: 'damaged', health: 30, ubiquitinated: false, p62Bound: 0 },
+                        { id: Date.now() + 1, x: targetMito.x + 14, y: targetMito.y, rX: 12 * scaleMult, rY: 8 * scaleMult, angle: targetMito.angle + 0.25, state: 'damaged', health: 25, ubiquitinated: false, p62Bound: 0 }
+                    );
+                    this.drp1Ring = null;
+                }
+            } else {
+                this.drp1Ring = null;
+            }
+        }
+    }
+
+    updateHistory() {
+        let ratio = this.total_lc3 > 0 ? (this.lc3_ii / this.total_lc3) * 100 : 0;
+        this.historyLipid.shift(); this.historyLipid.push(ratio);
+        this.historyClearance.shift(); this.historyClearance.push(this.clearance_flux);
+        this.historyLysosome.shift(); this.historyLysosome.push(this.lysosome_health);
+    }
+}
+
+
+// ==========================================================================
+// 2. MOTOR DE RENDERIZADO ESTILO BIORENDER (CanvasRenderEngine)
+// ==========================================================================
+class CanvasRenderEngine {
+    constructor(canvas, sim) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.sim = sim;
+        
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const oldWidth = this.width;
+        const oldHeight = this.height;
+        this.width = rect.width;
+        this.height = rect.height;
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.scale(dpr, dpr);
+        
+        if (this.sim) {
+            let canvasWidth = this.width;
+            let canvasHeight = this.height;
+            
+            // Single Sim bounds
+            this.sim.singleSim.minX = 30;
+            this.sim.singleSim.maxX = canvasWidth - 30;
+            this.sim.singleSim.nucleusX = canvasWidth / 2;
+            this.sim.singleSim.canvasHeight = canvasHeight;
+            this.sim.singleSim.minY = 30;
+            this.sim.singleSim.maxY = canvasHeight - 30;
+            
+            // Control Sim bounds
+            this.sim.controlSim.minX = 20;
+            this.sim.controlSim.maxX = canvasWidth / 2 - 20;
+            this.sim.controlSim.nucleusX = canvasWidth / 4;
+            this.sim.controlSim.canvasHeight = canvasHeight;
+            this.sim.controlSim.minY = 30;
+            this.sim.controlSim.maxY = canvasHeight - 30;
+            
+            // Treated Sim bounds
+            this.sim.treatedSim.minX = canvasWidth / 2 + 20;
+            this.sim.treatedSim.maxX = canvasWidth - 20;
+            this.sim.treatedSim.nucleusX = 3 * canvasWidth / 4;
+            this.sim.treatedSim.canvasHeight = canvasHeight;
+            this.sim.treatedSim.minY = 30;
+            this.sim.treatedSim.maxY = canvasHeight - 30;
+
+            // Si es la primera carga o el ancho/alto ha cambiado significativamente, reinicializar las entidades
+            if (oldWidth === undefined || Math.abs(oldWidth - this.width) > 10 || Math.abs(oldHeight - this.height) > 10) {
+                this.sim.singleSim.initEntities();
+                this.sim.controlSim.initEntities();
+                this.sim.treatedSim.initEntities();
+            }
+        }
+    }
+
+    // Dibujar Microtúbulos de fondo en gris/cian translúcido (BioRender)
+    drawMicrotubules(center) {
+        this.ctx.save();
+        this.ctx.strokeStyle = 'rgba(6, 182, 212, 0.08)'; 
+        this.ctx.lineWidth = 1.2;
+        this.ctx.setLineDash([6, 6]);
+
+        // Red de microtúbulos perinucleares convergentes hacia los lisosomas
+        let targetX = center + 50;
+        let targetY = 340;
+
+        for (let i = 0; i < 5; i++) {
+            let startX = center - 160 + i * 80;
+            this.ctx.beginPath();
+            this.ctx.moveTo(startX, 40);
+            this.ctx.quadraticCurveTo(center - 100 + i * 40, 200, targetX, targetY);
+            this.ctx.stroke();
+        }
+        this.ctx.restore();
+    }
+
+    // Dibujar Rotulado Puntero (Líneas indicadoras de BioRender)
+    drawPointer(tx, ty, text, align = 'left', lox = -30, loy = -35) {
+        this.ctx.save();
+        this.ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+        this.ctx.lineWidth = 0.8;
+        
+        // Punto diana
+        this.ctx.beginPath();
+        this.ctx.arc(tx, ty, 2, 0, Math.PI*2);
+        this.ctx.fillStyle = '#64748B';
+        this.ctx.fill();
+        this.ctx.stroke();
+        
+        // Línea quebrada
+        let endX = tx + lox;
+        let endY = ty + loy;
+        this.ctx.beginPath();
+        this.ctx.moveTo(tx, ty);
+        this.ctx.lineTo(endX, endY);
+        this.ctx.lineTo(endX + (align === 'left' ? -18 : 18), endY);
+        this.ctx.stroke();
+        
+        // Texto del rótulo
+        this.ctx.fillStyle = '#64748B';
+        this.ctx.font = '600 8.0px sans-serif';
+        this.ctx.textAlign = align;
+        this.ctx.fillText(text, endX + (align === 'left' ? -20 : 20), endY + 2.5);
+        this.ctx.restore();
+    }
+
+    drawFlavonoidStructure(x, y, scale = 1.0) {
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        this.ctx.scale(scale, scale);
+        this.ctx.strokeStyle = '#EAB308';
+        this.ctx.lineWidth = 1.2;
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+
+        const hex = (cx, cy, r) => {
+            this.ctx.beginPath();
+            for(let i=0; i<6; i++) {
+                let a = i * Math.PI / 3;
+                this.ctx.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a));
+            }
+            this.ctx.closePath();
+            this.ctx.stroke();
+        };
+
+        hex(-9, 0, 6); // Anillo A
+        hex(1, 0, 6);  // Anillo C
+        this.ctx.beginPath();
+        this.ctx.moveTo(7, 0); this.ctx.lineTo(13, -2);
+        this.ctx.stroke();
+        hex(19, -2, 6); // Anillo B
+
+        // Radicales -OH y C=O
+        this.ctx.beginPath();
+        this.ctx.moveTo(-15, 0); this.ctx.lineTo(-18, 0);
+        this.ctx.moveTo(25, -2); this.ctx.lineTo(28, -2);
+        this.ctx.moveTo(1, 6); this.ctx.lineTo(1, 9);
+        this.ctx.stroke();
+
+        this.ctx.restore();
+    }
+
+    drawMitochondria(mito) {
+        this.ctx.save();
+        this.ctx.translate(mito.x, mito.y);
+        this.ctx.rotate(mito.angle);
+
+        let strokeColor = '#06B6D4'; 
+        let grad = this.ctx.createRadialGradient(-3, -3, 2, 0, 0, mito.rX);
+        grad.addColorStop(0, '#E0F7FA');
+        grad.addColorStop(0.7, '#B2EBF2');
+        grad.addColorStop(1, '#80DEEA');
+
+        if (mito.state === 'depolarizing') {
+            strokeColor = '#EAB308'; 
+            grad = this.ctx.createRadialGradient(-3, -3, 2, 0, 0, mito.rX);
+            grad.addColorStop(0, '#FEF9C3');
+            grad.addColorStop(1, '#FEF08A');
+        } else if (mito.state === 'damaged') {
+            strokeColor = '#EF4444'; 
+            grad = this.ctx.createRadialGradient(-3, -3, 2, 0, 0, mito.rX);
+            grad.addColorStop(0, '#FEE2E2');
+            grad.addColorStop(0.8, '#FCA5A5');
+            grad.addColorStop(1, '#F87171');
+        } else if (mito.state === 'engulfed') {
+            strokeColor = '#6366F1'; 
+            grad = this.ctx.createRadialGradient(-3, -3, 2, 0, 0, mito.rX);
+            grad.addColorStop(0, '#EEF2FF');
+            grad.addColorStop(1, '#C7D2FE');
+        }
+
+        // Doble línea de membrana
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, 0, mito.rX + 1.5, mito.rY + 1.5, 0, 0, Math.PI*2);
+        this.ctx.strokeStyle = strokeColor;
+        this.ctx.lineWidth = 0.8;
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, 0, mito.rX, mito.rY, 0, 0, Math.PI * 2);
+        this.ctx.fillStyle = grad;
+        this.ctx.fill();
+        this.ctx.strokeStyle = strokeColor;
+        this.ctx.lineWidth = 1.8;
+        this.ctx.stroke();
+
+        // Crestas redondeadas
+        this.ctx.beginPath();
+        this.ctx.strokeStyle = strokeColor;
+        this.ctx.lineWidth = 1.6;
+        this.ctx.lineCap = 'round';
+        this.ctx.globalAlpha = 0.8;
+        
+        let cx = -mito.rX + 6;
+        let cStep = (mito.rX * 2 - 12) / 5;
+        for (let i = 0; i < 5; i++) {
+            let py = (i % 2 === 0 ? 1 : -1) * (mito.rY - 3);
+            this.ctx.moveTo(cx, 0);
+            this.ctx.quadraticCurveTo(cx + cStep/2, py, cx + cStep, 0);
+            cx += cStep;
+        }
+        this.ctx.stroke();
+        this.ctx.globalAlpha = 1.0;
+
+        // Marcaje Ubiquitina
+        if (mito.ubiquitinated) {
+            this.ctx.fillStyle = '#EF4444';
+            this.ctx.strokeStyle = '#FFFFFF';
+            this.ctx.lineWidth = 0.5;
+            for (let i = 0; i < 6; i++) {
+                let ang = (i / 6) * Math.PI * 2;
+                let ux = Math.cos(ang) * mito.rX;
+                let uy = Math.sin(ang) * mito.rY;
+                this.ctx.beginPath();
+                this.ctx.arc(ux, uy, 2.5, 0, Math.PI*2);
+                this.ctx.fill();
+                this.ctx.stroke();
+            }
+        }
+
+        // p62 bound
+        if (mito.p62Bound > 0) {
+            this.ctx.fillStyle = '#EF4444';
+            for (let i = 0; i < Math.min(mito.p62Bound, 5); i++) {
+                let ang = (i / 5) * Math.PI * 2 + 0.3;
+                let px = Math.cos(ang) * (mito.rX + 3);
+                let py = Math.sin(ang) * (mito.rY + 3);
+                
+                this.ctx.beginPath();
+                this.ctx.arc(px, py, 1.8, 0, Math.PI*2);
+                this.ctx.fill();
+                this.ctx.beginPath();
+                this.ctx.moveTo(px, py);
+                this.ctx.lineTo(px * 0.9, py * 0.9);
+                this.ctx.strokeStyle = '#475569';
+                this.ctx.lineWidth = 0.8;
+                this.ctx.stroke();
+            }
+        }
+
+        this.ctx.restore();
+    }
+
+    drawLysosome(lys, simInstance) {
+        this.ctx.save();
+        
+        let protection = Math.min(1.0, simInstance.sirt1 * 0.65 + simInstance.nrf2_nucleus_ratio * 0.45);
+        
+        if (protection > 0.05) {
+            this.ctx.beginPath();
+            this.ctx.arc(lys.x, lys.y, lys.r + 6, 0, Math.PI*2);
+            this.ctx.strokeStyle = `rgba(234, 179, 8, ${protection * 0.65})`;
+            this.ctx.lineWidth = 2.0;
+            this.ctx.stroke();
+            
+            this.ctx.beginPath();
+            this.ctx.arc(lys.x, lys.y, lys.r + 4, 0, Math.PI*2);
+            this.ctx.fillStyle = `rgba(234, 179, 8, ${protection * 0.1})`;
+            this.ctx.fill();
+        }
+
+        this.ctx.beginPath();
+        this.ctx.arc(lys.x, lys.y, lys.r, 0, Math.PI*2);
+        
+        let strokeColor = '#EC4899'; 
+        let grad = this.ctx.createRadialGradient(lys.x - 3, lys.y - 3, 2, lys.x, lys.y, lys.r);
+        grad.addColorStop(0, '#FDF2F8');
+        grad.addColorStop(0.7, '#FBCFE8');
+        grad.addColorStop(1, '#F472B6');
+
+        if (lys.health < 60) {
+            strokeColor = '#EF4444'; 
+            grad = this.ctx.createRadialGradient(lys.x - 3, lys.y - 3, 2, lys.x, lys.y, lys.r);
+            grad.addColorStop(0, '#FEF2F2');
+            grad.addColorStop(0.7, '#FEE2E2');
+            grad.addColorStop(1, '#FCA5A5');
+        }
+
+        this.ctx.fillStyle = grad;
+        this.ctx.fill();
+        this.ctx.strokeStyle = strokeColor;
+        this.ctx.lineWidth = 2.0;
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.arc(lys.x, lys.y, Math.max(1, lys.r - 3), 0, Math.PI*2);
+        this.ctx.strokeStyle = 'rgba(236, 72, 153, 0.3)';
+        this.ctx.lineWidth = 0.8;
+        this.ctx.stroke();
+
+        // Enzimas internas
+        this.ctx.fillStyle = strokeColor;
+        this.ctx.globalAlpha = 0.6;
+        for (let i = 0; i < 4; i++) {
+            let a = (i / 4) * Math.PI * 2;
+            let d = lys.r * 0.4;
+            this.ctx.beginPath();
+            this.ctx.arc(lys.x + Math.cos(a)*d, lys.y + Math.sin(a)*d, 2.0, 0, Math.PI*2);
+            this.ctx.fill();
+        }
+        this.ctx.globalAlpha = 1.0;
+
+        this.ctx.restore();
+    }
+
+    drawPhagophore(ph, simInstance) {
+        this.ctx.save();
+        
+        if (ph.state === 'fusing') {
+            let alpha = ph.fuseTimer;
+            this.ctx.globalAlpha = alpha;
+            this.ctx.beginPath();
+            this.ctx.arc(ph.x, ph.y, ph.r + 4, 0, Math.PI*2);
+            this.ctx.fillStyle = 'rgba(236, 72, 153, 0.2)';
+            this.ctx.fill();
+            this.ctx.strokeStyle = '#EC4899';
+            this.ctx.lineWidth = 2.5;
+            this.ctx.stroke();
+
+            // Dibujar espiral SNARE al lisosoma más cercano
+            let targetLys = null;
+            let minDist = Infinity;
+            simInstance.lysosomes.forEach(lys => {
+                let d = Math.hypot(ph.x - lys.x, ph.y - lys.y);
+                if (d < minDist) { minDist = d; targetLys = lys; }
+            });
+
+            if (targetLys) {
+                this.ctx.strokeStyle = '#EF4444';
+                this.ctx.lineWidth = 1.5;
+                this.ctx.beginPath();
+                let lx = targetLys.x; let ly = targetLys.y;
+                let px = ph.x; let py = ph.y;
+                let steps = 7;
+                this.ctx.moveTo(px, py);
+                for (let i = 0; i <= steps; i++) {
+                    let t = i / steps;
+                    let cx = px + (lx - px) * t;
+                    let cy = py + (ly - py) * t;
+                    let dx = lx - px; let dy = ly - py;
+                    let len = Math.hypot(dx, dy);
+                    let nx = -dy / len; let ny = dx / len;
+                    let offset = Math.sin(t * Math.PI * 4) * 4.5;
+                    this.ctx.lineTo(cx + nx * offset, cy + ny * offset);
+                }
+                this.ctx.stroke();
+
+                this.ctx.fillStyle = '#EF4444';
+                this.ctx.font = 'bold 7.5px sans-serif';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('SNAREs', (px + lx)/2, (py + ly)/2 - 8);
+            }
+
+            this.ctx.globalAlpha = 1.0;
+            this.ctx.restore();
+            return;
+        }
+
+        let gap = (1.0 - ph.progress) * Math.PI;
+        let startAngle = gap;
+        let endAngle = Math.PI * 2 - gap;
+
+        // Bicapa lipídica de doble línea
+        this.ctx.strokeStyle = '#64748B';
+        this.ctx.lineCap = 'round';
+        this.ctx.beginPath();
+        this.ctx.arc(ph.x, ph.y, ph.r + 2, startAngle, endAngle);
+        this.ctx.lineWidth = 1.2;
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.arc(ph.x, ph.y, Math.max(1, ph.r - 2.5), startAngle, endAngle);
+        this.ctx.lineWidth = 0.8;
+        this.ctx.stroke();
+
+        // Cabezas de fosfolípidos representativas
+        if (ph.r > 15) {
+            this.ctx.fillStyle = 'rgba(100, 116, 139, 0.3)';
+            let dots = Math.floor(ph.r * 1.2 * ph.progress);
+            let totalArc = endAngle - startAngle;
+            for(let i=0; i<dots; i++) {
+                let a = startAngle + (i / Math.max(1, dots - 1)) * totalArc;
+                let lx = ph.x + ph.r * Math.cos(a);
+                let ly = ph.y + ph.r * Math.sin(a);
+                this.ctx.beginPath();
+                this.ctx.arc(lx, ly, 0.8, 0, Math.PI*2);
+                this.ctx.fill();
+            }
+        }
+
+        // LC3-II (Verde fluorescente)
+        if (ph.lc3_ii > 0) {
+            this.ctx.fillStyle = '#22C55E';
+            this.ctx.strokeStyle = '#FFFFFF';
+            this.ctx.lineWidth = 0.5;
+            let totalArc = endAngle - startAngle;
+            for (let i = 0; i < ph.lc3_ii; i++) {
+                let a = startAngle + (i / Math.max(1, ph.lc3_ii - 1)) * totalArc;
+                let lx = ph.x + (ph.r + 3.5) * Math.cos(a);
+                let ly = ph.y + (ph.r + 3.5) * Math.sin(a);
+                this.ctx.beginPath();
+                this.ctx.arc(lx, ly, 2.2, 0, Math.PI*2);
+                this.ctx.fill();
+                this.ctx.stroke();
+            }
+        }
+
+        // p62 (Rojo)
+        if (ph.p62 > 0 && ph.progress < 0.95) {
+            this.ctx.fillStyle = '#EF4444';
+            let totalArc = endAngle - startAngle;
+            for (let i = 0; i < ph.p62; i++) {
+                let a = startAngle + (i / Math.max(1, ph.p62 - 1)) * totalArc;
+                let lx = ph.x + (ph.r - 6) * Math.cos(a);
+                let ly = ph.y + (ph.r - 6) * Math.sin(a);
+                this.ctx.beginPath();
+                this.ctx.arc(lx, ly, 1.8, 0, Math.PI*2);
+                this.ctx.fill();
+            }
+        }
+
+        this.ctx.restore();
+    }
+
+    drawAMPK(x, y, active) {
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        this.ctx.shadowColor = '#06B6D4';
+        this.ctx.shadowBlur = active ? 8 : 0;
+        
+        let colorA = active ? '#0EA5E9' : '#94A3B8';
+        let colorB = active ? '#0284C7' : '#64748B';
+        let colorC = active ? '#0284C7' : '#475569';
+
+        this.ctx.fillStyle = colorA;
+        this.ctx.beginPath(); this.ctx.arc(-3, -3, 5, 0, Math.PI*2); this.ctx.fill();
+        this.ctx.fillStyle = colorB;
+        this.ctx.beginPath(); this.ctx.arc(3, -3, 4, 0, Math.PI*2); this.ctx.fill();
+        this.ctx.fillStyle = colorC;
+        this.ctx.beginPath(); this.ctx.arc(0, 3, 4.5, 0, Math.PI*2); this.ctx.fill();
+        this.ctx.restore();
+    }
+
+    drawmTORC1(x, y, active) {
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        let color = active ? '#EF4444' : '#94A3B8';
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 2.5;
+        this.ctx.beginPath();
+        this.ctx.arc(0, 0, 7, 0, Math.PI*2);
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = color;
+        for (let i = 0; i < 4; i++) {
+            let a = (i / 4) * Math.PI * 2;
+            this.ctx.beginPath();
+            this.ctx.arc(Math.cos(a)*7, Math.sin(a)*7, 2.5, 0, Math.PI*2);
+            this.ctx.fill();
+        }
+        this.ctx.restore();
+    }
+
+    drawULK1(x, y, active) {
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        let color = active ? '#22C55E' : '#94A3B8';
+        this.ctx.fillStyle = color;
+        this.ctx.shadowColor = '#22C55E';
+        this.ctx.shadowBlur = active ? 8 : 0;
+
+        for (let i = 0; i < 3; i++) {
+            let a = (i / 3) * Math.PI * 2 - Math.PI/2;
+            this.ctx.beginPath();
+            this.ctx.arc(Math.cos(a)*5, Math.sin(a)*5, 4, 0, Math.PI*2);
+            this.ctx.fill();
+        }
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.beginPath(); this.ctx.arc(0, 0, 2, 0, Math.PI*2); this.ctx.fill();
+        this.ctx.restore();
+    }
+
+    drawArrow(x1, y1, x2, y2, color, type = 'activates', thickness = 1.5) {
+        this.ctx.save();
+        this.ctx.strokeStyle = color;
+        this.ctx.fillStyle = color;
+        this.ctx.lineWidth = thickness;
+        this.ctx.lineCap = 'round';
+
+        // Dibujar línea principal
+        this.ctx.beginPath();
+        this.ctx.moveTo(x1, y1);
+        this.ctx.lineTo(x2, y2);
+        this.ctx.stroke();
+
+        let angle = Math.atan2(y2 - y1, x2 - x1);
+        
+        if (type === 'activates') {
+            let arrowLength = 7;
+            this.ctx.beginPath();
+            this.ctx.moveTo(x2, y2);
+            this.ctx.lineTo(x2 - arrowLength * Math.cos(angle - Math.PI / 6), y2 - arrowLength * Math.sin(angle - Math.PI / 6));
+            this.ctx.lineTo(x2 - arrowLength * Math.cos(angle + Math.PI / 6), y2 - arrowLength * Math.sin(angle + Math.PI / 6));
+            this.ctx.closePath();
+            this.ctx.fill();
+        } else if (type === 'inhibits') {
+            let barLength = 8;
+            let bx = x2;
+            let by = y2;
+            let perpAngle = angle + Math.PI / 2;
+            this.ctx.beginPath();
+            this.ctx.moveTo(bx - (barLength / 2) * Math.cos(perpAngle), by - (barLength / 2) * Math.sin(perpAngle));
+            this.ctx.lineTo(bx + (barLength / 2) * Math.cos(perpAngle), by + (barLength / 2) * Math.sin(perpAngle));
+            this.ctx.stroke();
+        }
+        this.ctx.restore();
+    }
+
+    drawCanonicalMolecularDetails(simInstance) {
+        this.ctx.save();
+        
+        let boxX = simInstance.maxX - 250;
+        
+        // Contenedor principal estilo BioRender
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        this.ctx.strokeStyle = '#CBD5E1';
+        this.ctx.lineWidth = 1.5;
+        this.ctx.shadowColor = 'rgba(0, 0, 0, 0.05)';
+        this.ctx.shadowBlur = 10;
+        
+        this.ctx.beginPath();
+        if (typeof this.ctx.roundRect === 'function') {
+            this.ctx.roundRect(boxX, 55, 240, 195, 8);
+        } else {
+            this.ctx.rect(boxX, 55, 240, 195);
+        }
+        this.ctx.fill();
+        this.ctx.shadowColor = 'transparent';
+        this.ctx.stroke();
+
+        // Título del recuadro
+        this.ctx.fillStyle = '#1E293B';
+        this.ctx.font = 'bold 9.5px sans-serif';
+        this.ctx.textAlign = 'center';
+        let stepTitle = "";
+        switch (simInstance.canonicalStep) {
+            case 1: stepTitle = "Paso 1: Regulación Metabólica (AMPK/mTOR)"; break;
+            case 2: stepTitle = "Paso 2: Complejo de Nucleación PI3K-III"; break;
+            case 3: stepTitle = "Paso 3: Lipidación de LC3 (ATG5-12-16)"; break;
+            case 4: stepTitle = "Paso 4: Fusión y Complejo SNARE"; break;
+        }
+        this.ctx.fillText(stepTitle, boxX + 120, 72);
+
+        // Línea divisoria
+        this.ctx.strokeStyle = '#F1F5F9';
+        this.ctx.lineWidth = 1.0;
+        this.ctx.beginPath();
+        this.ctx.moveTo(boxX + 10, 80);
+        this.ctx.lineTo(boxX + 230, 80);
+        this.ctx.stroke();
+
+        let pulse = Math.sin(Date.now() * 0.005) * 0.15 + 0.85;
+
+        if (simInstance.canonicalStep === 1) {
+            let ampkActive = simInstance.ampk > 0.4;
+            let mtorc1Active = simInstance.mtorc1 > 0.4;
+            let ulk1Active = simInstance.ulk1 > 0.4;
+
+            let ax = boxX + 55, ay = 125;
+            this.drawAMPK(ax, ay, ampkActive);
+            this.ctx.fillStyle = ampkActive ? '#0EA5E9' : '#64748B';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('AMPK', ax, ay + 18);
+            this.ctx.fillStyle = '#94A3B8';
+            this.ctx.font = '7.5px sans-serif';
+            this.ctx.fillText(ampkActive ? '(Activa)' : '(Inactiva)', ax, ay + 27);
+
+            let mx = boxX + 185, my = 125;
+            this.drawmTORC1(mx, my, mtorc1Active);
+            this.ctx.fillStyle = mtorc1Active ? '#EF4444' : '#64748B';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('mTORC1', mx, my + 18);
+            this.ctx.fillStyle = '#94A3B8';
+            this.ctx.font = '7.5px sans-serif';
+            this.ctx.fillText(mtorc1Active ? '(Activo)' : '(Inhibido)', mx, my + 27);
+
+            let ux = boxX + 120, uy = 190;
+            this.drawULK1(ux, uy, ulk1Active);
+            this.ctx.fillStyle = ulk1Active ? '#22C55E' : '#64748B';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('Complejo ULK1', ux, uy + 18);
+            this.ctx.fillStyle = '#94A3B8';
+            this.ctx.font = '7.5px sans-serif';
+            this.ctx.fillText(ulk1Active ? '(Activo)' : '(Inhibido)', ux, uy + 27);
+
+            // Flechas de regulación
+            this.drawArrow(ax + 15, ay, mx - 15, my, '#EF4444', 'inhibits', 1.5);
+            this.drawArrow(ax + 10, ay + 10, ux - 15, uy - 10, '#0EA5E9', 'activates', 1.5);
+
+            this.ctx.save();
+            if (!mtorc1Active) {
+                this.ctx.setLineDash([3, 3]);
+                this.drawArrow(mx - 10, my + 10, ux + 15, uy - 10, 'rgba(239, 68, 68, 0.4)', 'inhibits', 1.2);
+            } else {
+                this.drawArrow(mx - 10, my + 10, ux + 15, uy - 10, '#EF4444', 'inhibits', 1.5);
+            }
+            this.ctx.restore();
+
+            this.ctx.fillStyle = '#0EA5E9';
+            this.ctx.font = 'bold 10px sans-serif';
+            this.ctx.fillText('+', (ax + ux)/2 - 12, (ay + uy)/2 + 2);
+            this.ctx.fillStyle = '#EF4444';
+            this.ctx.fillText('–', (ax + mx)/2, ay - 6);
+
+        } else if (simInstance.canonicalStep === 2) {
+            let ux = boxX + 45, uy = 115;
+            this.drawULK1(ux, uy, true);
+            this.ctx.fillStyle = '#22C55E';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('ULK1 Activo', ux, uy + 18);
+
+            let px = boxX + 160, py = 115;
+            this.ctx.save();
+            this.ctx.translate(px, py);
+            this.ctx.fillStyle = '#EC4899';
+            this.ctx.beginPath(); this.ctx.arc(-6, 0, 7, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.fillStyle = '#EAB308';
+            this.ctx.beginPath(); this.ctx.arc(6, 0, 8, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.fillStyle = '#FFFFFF';
+            this.ctx.font = 'bold 6.5px sans-serif';
+            this.ctx.fillText('B1', -6, 2);
+            this.ctx.fillText('V34', 6, 2);
+            this.ctx.restore();
+
+            this.ctx.fillStyle = '#1E293B';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('Complejo PI3K-III', px, py + 18);
+
+            this.drawArrow(ux + 20, uy, px - 20, py, '#22C55E', 'activates', 1.5);
+            this.ctx.fillStyle = '#22C55E';
+            this.ctx.font = 'bold 9px sans-serif';
+            this.ctx.fillText('+', (ux+px)/2, uy - 5);
+
+            this.ctx.strokeStyle = '#CBD5E1';
+            this.ctx.lineWidth = 5;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 20, 185);
+            this.ctx.quadraticCurveTo(boxX + 120, 205, boxX + 220, 185);
+            this.ctx.stroke();
+
+            this.ctx.fillStyle = `rgba(234, 179, 8, ${pulse})`;
+            for (let i = 0; i < 5; i++) {
+                let lx = boxX + 50 + i * 35;
+                let ly = 190 + Math.sin(i * 0.7) * 2;
+                this.ctx.beginPath();
+                this.ctx.arc(lx, ly, 3.5, 0, Math.PI*2);
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#FFFFFF';
+                this.ctx.lineWidth = 0.5;
+                this.ctx.stroke();
+            }
+            this.ctx.fillStyle = '#EAB308';
+            this.ctx.font = 'bold 8px sans-serif';
+            this.ctx.fillText('PI3P (Plataforma Lipídica)', boxX + 120, 218);
+
+            this.drawArrow(px - 10, py + 20, boxX + 120, 182, '#EAB308', 'activates', 1.5);
+
+        } else if (simInstance.canonicalStep === 3) {
+            let ax = boxX + 120, ay = 110;
+            this.ctx.save();
+            this.ctx.translate(ax, ay);
+            this.ctx.fillStyle = '#6366F1';
+            this.ctx.beginPath(); this.ctx.arc(-8, 3, 6, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.fillStyle = '#818CF8';
+            this.ctx.beginPath(); this.ctx.arc(8, 3, 6, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.fillStyle = '#A5B4FC';
+            this.ctx.beginPath(); this.ctx.arc(0, -5, 5.5, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.restore();
+            
+            this.ctx.fillStyle = '#1E293B';
+            this.ctx.font = 'bold 8px sans-serif';
+            this.ctx.fillText('Complejo ATG12-5-16L1', ax, ay + 16);
+
+            let lx1 = boxX + 40, ly1 = 135;
+            this.ctx.fillStyle = '#4ADE80';
+            this.ctx.beginPath(); this.ctx.arc(lx1, ly1, 5, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.strokeStyle = '#22C55E';
+            this.ctx.lineWidth = 1.0;
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#64748B';
+            this.ctx.font = 'bold 7.5px sans-serif';
+            this.ctx.fillText('LC3-I (Citosol)', lx1, ly1 + 13);
+
+            this.ctx.strokeStyle = '#64748B';
+            this.ctx.lineWidth = 4;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 20, 185);
+            this.ctx.lineTo(boxX + 220, 185);
+            this.ctx.stroke();
+
+            let lx2 = boxX + 100, ly2 = 185;
+            this.ctx.fillStyle = '#22C55E';
+            this.ctx.beginPath();
+            this.ctx.rect(lx2 - 4.5, ly2 - 4.5, 9, 9);
+            this.ctx.fill();
+            this.ctx.strokeStyle = '#FFFFFF';
+            this.ctx.lineWidth = 0.8;
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#22C55E';
+            this.ctx.font = 'bold 7.5px sans-serif';
+            this.ctx.fillText('LC3-II (Membrana)', lx2, ly2 + 13);
+
+            this.drawArrow(lx1 + 8, ly1, lx2 - 10, ly2 - 5, '#22C55E', 'activates', 1.2);
+            this.drawArrow(ax, ay + 20, lx2 + 2, ly2 - 10, '#6366F1', 'activates', 1.2);
+
+            let px = boxX + 200, py = 135;
+            this.ctx.fillStyle = '#EF4444';
+            this.ctx.beginPath(); this.ctx.arc(px, py, 4.5, 0, Math.PI*2); this.ctx.fill();
+            this.ctx.strokeStyle = '#FFFFFF';
+            this.ctx.lineWidth = 0.5;
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#EF4444';
+            this.ctx.font = 'bold 7.5px sans-serif';
+            this.ctx.fillText('p62', px, py + 13);
+
+            let cx = boxX + 180, cy = 185;
+            this.ctx.fillStyle = '#C7D2FE';
+            this.ctx.strokeStyle = '#6366F1';
+            this.ctx.lineWidth = 1.0;
+            this.ctx.beginPath();
+            this.ctx.ellipse(cx, cy, 12, 6, 0, 0, Math.PI*2);
+            this.ctx.fill();
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#4338CA';
+            this.ctx.font = '6.5px sans-serif';
+            this.ctx.fillText('Cargo', cx, cy + 2.5);
+
+            this.ctx.strokeStyle = '#EF4444';
+            this.ctx.lineWidth = 1.2;
+            this.ctx.beginPath();
+            this.ctx.moveTo(px - 5, py);
+            this.ctx.lineTo(lx2 + 5, ly2 - 2);
+            this.ctx.moveTo(px, py + 5);
+            this.ctx.lineTo(cx + 2, cy - 6);
+            this.ctx.stroke();
+
+        } else if (simInstance.canonicalStep === 4) {
+            this.ctx.strokeStyle = '#64748B';
+            this.ctx.lineWidth = 4;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 40, 95);
+            this.ctx.lineTo(boxX + 40, 205);
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#475569';
+            this.ctx.font = 'bold 7.5px sans-serif';
+            this.ctx.fillText('Autofagosoma', boxX + 40, 87);
+
+            this.ctx.strokeStyle = '#EC4899';
+            this.ctx.lineWidth = 4;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 200, 95);
+            this.ctx.lineTo(boxX + 200, 205);
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#DB2777';
+            this.ctx.font = 'bold 7.5px sans-serif';
+            this.ctx.fillText('Lisosoma', boxX + 200, 87);
+
+            let sy1 = 125;
+            this.ctx.strokeStyle = '#3B82F6';
+            this.ctx.lineWidth = 2.0;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 40, sy1);
+            this.ctx.quadraticCurveTo(boxX + 70, sy1 - 5, boxX + 105, 140);
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#2563EB';
+            this.ctx.font = 'bold 7px sans-serif';
+            this.ctx.fillText('STX17', boxX + 70, sy1 - 8);
+
+            let sy2 = 175;
+            this.ctx.strokeStyle = '#EC4899';
+            this.ctx.lineWidth = 2.0;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 200, sy2);
+            this.ctx.quadraticCurveTo(boxX + 170, sy2 + 5, boxX + 135, 160);
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#DB2777';
+            this.ctx.font = 'bold 7px sans-serif';
+            this.ctx.fillText('VAMP8', boxX + 170, sy2 + 10);
+
+            this.ctx.strokeStyle = '#10B981';
+            this.ctx.lineWidth = 2.0;
+            this.ctx.beginPath();
+            this.ctx.moveTo(boxX + 90, 160);
+            this.ctx.bezierCurveTo(boxX + 110, 130, boxX + 130, 170, boxX + 150, 140);
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#059669';
+            this.ctx.font = 'bold 7px sans-serif';
+            this.ctx.fillText('SNAP29', boxX + 120, 128);
+
+            this.ctx.save();
+            this.ctx.strokeStyle = '#F59E0B';
+            this.ctx.lineWidth = 1.8;
+            this.ctx.beginPath();
+            let sx = boxX + 105, sy = 140;
+            let tx = boxX + 135, ty = 160;
+            let steps = 6;
+            this.ctx.moveTo(sx, sy);
+            for(let i=0; i<=steps; i++) {
+                let t = i / steps;
+                let cx = sx + (tx - sx) * t;
+                let cy = sy + (ty - sy) * t;
+                let offset = Math.sin(t * Math.PI * 4) * 4;
+                this.ctx.lineTo(cx + offset * 0.4, cy + offset);
+            }
+            this.ctx.stroke();
+            this.ctx.restore();
+
+            this.ctx.fillStyle = '#D97706';
+            this.ctx.font = 'bold 8px sans-serif';
+            this.ctx.fillText('Complejo SNARE (4-Helix)', boxX + 120, 218);
+
+            this.ctx.fillStyle = '#EC4899';
+            this.ctx.globalAlpha = 0.7;
+            for(let i=0; i<3; i++) {
+                this.ctx.beginPath();
+                this.ctx.arc(boxX + 140 - i*25, 105 + i*15, 2.5, 0, Math.PI*2);
+                this.ctx.fill();
+            }
+            this.ctx.globalAlpha = 1.0;
+        }
+
+        this.ctx.restore();
+    }
+
+    // Dibujado principal de una instancia celular individual
+    drawSingleCell(simInstance, labelText) {
+        let center = simInstance.nucleusX;
+        let left = simInstance.minX;
+        let width = simInstance.maxX - simInstance.minX;
+        let scaleMult = width / 740;
+
+        // 1. Dibujar red de microtúbulos de fondo
+        this.drawMicrotubules(center);
+
+        // 2. Dibujar Núcleo con poros nucleares
+        this.ctx.save();
+        let nucleusY = this.height + 80 * scaleMult;
+        let nGrad = this.ctx.createRadialGradient(center, nucleusY, 50 * scaleMult, center, nucleusY, 200 * scaleMult);
+        nGrad.addColorStop(0, '#EEF2FF');
+        nGrad.addColorStop(0.8, '#E0E7FF');
+        nGrad.addColorStop(1, '#C7D2FE');
+        
+        this.ctx.beginPath();
+        this.ctx.arc(center, nucleusY, 200 * scaleMult, 0, Math.PI*2);
+        this.ctx.fillStyle = nGrad;
+        this.ctx.fill();
+        this.ctx.strokeStyle = '#818CF8';
+        this.ctx.lineWidth = 2.5;
+        this.ctx.stroke();
+
+        this.ctx.strokeStyle = '#FFFFFF';
+        this.ctx.lineWidth = 3.5;
+        this.ctx.setLineDash([4, 16]);
+        this.ctx.beginPath();
+        this.ctx.arc(center, nucleusY, 200 * scaleMult, 0, Math.PI*2);
+        this.ctx.stroke();
+        this.ctx.setLineDash([]);
+        
+        this.ctx.font = 'bold 9px sans-serif';
+        this.ctx.fillStyle = '#4F46E5';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText('NÚCLEO', center, this.height - 20);
+        this.ctx.restore();
+
+        // 3. Dibujar Omegasoma (RER)
+        this.ctx.save();
+        this.ctx.strokeStyle = '#CBD5E1';
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+        
+        const drawRerRibbon = (yOffset) => {
+            this.ctx.beginPath();
+            this.ctx.moveTo(left + 10, 80 + yOffset);
+            this.ctx.bezierCurveTo(left + 60, 80 + yOffset, left + 50, 130 + yOffset, left + 110, 130 + yOffset);
+            this.ctx.bezierCurveTo(left + 170, 130 + yOffset, left + 140, 60 + yOffset, left + 220, 60 + yOffset);
+            this.ctx.lineWidth = 8;
+            this.ctx.stroke();
+
+            this.ctx.fillStyle = '#475569';
+            for (let i = 0; i < 15; i++) {
+                let t = i / 15;
+                let rx = left + 20 + t * 180;
+                let ry = 80 + yOffset + Math.sin(t * Math.PI * 3.5) * 18;
+                this.ctx.beginPath();
+                this.ctx.arc(rx, ry + 4, 1.8, 0, Math.PI*2);
+                this.ctx.fill();
+            }
+        };
+        drawRerRibbon(0);
+        drawRerRibbon(16);
+        this.ctx.restore();
+
+        // 4. Dibujar Entidades
+        simInstance.mitochondria.forEach(m => this.drawMitochondria(m));
+        simInstance.lysosomes.forEach(l => this.drawLysosome(l, simInstance));
+        
+        if (simInstance.currentMode === 'canonical') {
+            this.drawPhagophore(simInstance.canonicalPhagophore, simInstance);
+            if (simInstance.canonicalStep >= 3) {
+                let ph = simInstance.canonicalPhagophore;
+                if (ph.state !== 'fusing') {
+                    this.drawMitochondria({
+                        x: ph.x, y: ph.y,
+                        rX: 18 * Math.min(1.0, scaleMult*1.2), rY: 9 * Math.min(1.0, scaleMult*1.2),
+                        angle: 0.1,
+                        state: ph.state === 'closed' ? 'engulfed' : 'damaged',
+                        ubiquitinated: ph.state !== 'closed',
+                        p62Bound: ph.p62
+                    });
+                }
+            }
+        } else {
+            simInstance.phagophores.forEach(p => this.drawPhagophore(p, simInstance));
+        }
+
+        // 5. Dibujar Partículas
+        simInstance.particles.forEach(p => {
+            if (p.type === 'flavonoid') {
+                this.drawFlavonoidStructure(p.x, p.y, 0.65);
+            } else if (p.type === 'ros') {
+                this.ctx.fillStyle = p.color;
+                this.ctx.beginPath();
+                this.ctx.arc(p.x, p.y, 1.8, 0, Math.PI*2);
+                this.ctx.fill();
+                this.ctx.strokeStyle = 'rgba(249, 115, 22, 0.4)';
+                this.ctx.lineWidth = 1.2;
+                this.ctx.beginPath();
+                this.ctx.moveTo(p.x - 3.5, p.y); this.ctx.lineTo(p.x + 3.5, p.y);
+                this.ctx.moveTo(p.x, p.y - 3.5); this.ctx.lineTo(p.x, p.y + 3.5);
+                this.ctx.stroke();
+            } else {
+                this.ctx.beginPath();
+                this.ctx.arc(p.x, p.y, 2.2, 0, Math.PI*2);
+                this.ctx.fillStyle = p.color;
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#FFFFFF';
+                this.ctx.lineWidth = 0.5;
+                this.ctx.stroke();
+            }
+        });
+
+        // 6. Anillo DRP1
+        if (simInstance.drp1Ring) {
+            this.ctx.beginPath();
+            this.ctx.ellipse(simInstance.drp1Ring.x, simInstance.drp1Ring.y, simInstance.drp1Ring.radius, simInstance.drp1Ring.radius * 0.5, 0, 0, Math.PI*2);
+            this.ctx.strokeStyle = '#22C55E';
+            this.ctx.lineWidth = simInstance.drp1Ring.thickness;
+            this.ctx.stroke();
+            this.ctx.fillStyle = '#15803D';
+            this.ctx.font = 'bold 8.5px sans-serif';
+            this.ctx.fillText('DRP1', simInstance.drp1Ring.x, simInstance.drp1Ring.y - 15);
+        }
+
+        // 7. Señales Nrf2 al núcleo
+        if (simInstance.nrf2_nucleus_ratio > 0.05 && Math.random() < 0.08) {
+            this.ctx.fillStyle = '#06B6D4';
+            this.ctx.beginPath();
+            let startY = this.height * 0.4;
+            let travelDist = this.height * 0.4;
+            let y = startY + (1.0 - simInstance.nrf2_nucleus_ratio) * travelDist;
+            this.ctx.arc(left + 50 + Math.random()*(width-100), y, 3, 0, Math.PI*2);
+            this.ctx.fill();
+        }
+
+        // 8. TÍTULO DEL LADO CELULAR (Control vs Tratado)
+        this.ctx.fillStyle = '#0F172A';
+        this.ctx.font = '800 11px sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText(labelText, center, 32);
+
+        // 9. INDICADORES BIORENDER (Líneas apuntando a orgánulos clave)
+        // Solo dibujar rótulos si el panel no está demasiado reducido
+        if (width > 300) {
+            this.drawPointer(left + 100, 110, "Omegasoma (RER)", "left", -40, -20);
+            this.drawPointer(center, this.height - 10, "Poros nucleares", "right", 65, -15);
+            
+            if (simInstance.mitochondria.length > 0) {
+                let m = simInstance.mitochondria[0];
+                this.drawPointer(m.x, m.y, "Mitocondria (Crestas)", "left", -30, -32);
+            }
+            
+            let lys = simInstance.lysosomes[0];
+            let lysLabel = "Lisosoma ( LAMP1+ )";
+            if (lys.health < 60) lysLabel += " [DAÑADO]";
+            this.drawPointer(lys.x, lys.y, lysLabel, "right", 40, -30);
+
+            // Rotulado de vesículas activas
+            if (simInstance.currentMode === 'canonical') {
+                let ph = simInstance.canonicalPhagophore;
+                if (simInstance.canonicalStep >= 2 && ph.state !== 'fusing') {
+                    let text = ph.state === 'closed' ? "Autofagosoma (Doble Membrana)" : "Fagóforo (Bicapa Lipídica)";
+                    this.drawPointer(ph.x, ph.y - ph.r, text, "left", -45, -35);
+                }
+            } else if (simInstance.phagophores.length > 0) {
+                let ph = simInstance.phagophores[0];
+                if (ph.state !== 'fusing') {
+                    this.drawPointer(ph.x, ph.y - ph.r, "Fagóforo en Elongación", "left", -35, -30);
+                }
+            }
+        }
+
+        // Foco Molecular Paso a Paso
+        if (simInstance.currentMode === 'canonical' && width > 400) {
+            this.drawCanonicalMolecularDetails(simInstance);
+        }
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        // Renderizado en base a si el Modo Comparativo (Split Screen) está activo
+        if (this.sim.comparativeMode) {
+            // Dibujar célula Control (Lado izquierdo)
+            this.drawSingleCell(this.sim.controlSim, "CONTROL (Autofagia Basal)");
+
+            // Dibujar célula Tratada (Lado derecho)
+            this.drawSingleCell(this.sim.treatedSim, "+ FLAVONOIDES (Rutina Potenciada)");
+
+            // Línea divisoria central
+            this.ctx.save();
+            this.ctx.strokeStyle = '#E2E8F0';
+            this.ctx.lineWidth = 1.5;
+            this.ctx.setLineDash([8, 8]);
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.width / 2, 15);
+            this.ctx.lineTo(this.width / 2, this.height - 15);
+            this.ctx.stroke();
+            this.ctx.restore();
+        } else {
+            // Dibujar Célula Única centrada
+            this.drawSingleCell(this.sim.singleSim, "VISUALIZACIÓN DE FLUJO CELULAR");
+        }
+    }
+}
+
+
+// ==========================================================================
+// 3. CONTROLADOR DE INTERFAZ Y GRÁFICAS (UIController)
+// ==========================================================================
+class UIController {
+    constructor(sim, render) {
+        this.sim = sim;
+        this.render = render;
+        
+        this.stepsDB = {
+            1: {
+                title: "Inducción y Control Metabólico",
+                text: "En presencia de nutrientes, el complejo mTORC1 fosforila a ULK1 en Ser757 inhibiéndolo. Ante la deprivación nutricional o estrés energético, la quinasa AMPK activa a ULK1 (fosforilándolo en Ser317/Ser777) y reprime a mTORC1. Esto desbloquea el interruptor de encendido de la autofagia celular.",
+                molecules: ["AMPK (Heterotrímero iniciador)", "mTORC1 (Represor dimérico en anillo)", "Complejo ULK1 (Complejo de 4 proteínas)"]
+            },
+            2: {
+                title: "Nucleación del Fagóforo",
+                text: "El complejo ULK1 activo transloca a los omegasomas (subdominios del retículo endoplásmico rugoso). Allí, activa al complejo PI3K Clase III (VPS34, Beclin-1, ATG14L), generando plataformas ricas en lípidos fosfatidilinositol-3-fosfato (PI3P). El PI3P curva físicamente la membrana, dando origen al fagóforo en forma de copa.",
+                molecules: ["Complejo PI3K-III (VPS34 / Beclin-1)", "PI3P (Lípidos de señalización)", "Omegasoma (Membrana ER Rielada)"]
+            },
+            3: {
+                title: "Elongación y Captura del Cargo",
+                text: "El complejo ATG12-ATG5-ATG16L1 actúa como una ligasa E3, tomando la proteína citosólica LC3-I y uniéndola covalentemente a la fosfatidiletanolamina para formar LC3-II, la cual se ancla en las paredes del fagóforo. Simultáneamente, el receptor p62 (SQSTM1) une la basura celular marcada con ubiquitina y se ancla a LC3-II, atrapando la carga.",
+                molecules: ["Complejo ligasa ATG12-ATG5-ATG16L1", "LC3-I a LC3-II (lipofílica)", "p62 / SQSTM1 (Receptor de carga)"]
+            },
+            4: {
+                title: "Maduración, Fusión y Reciclaje",
+                text: "La vesícula se expande y se sella formando el autofagosoma de doble membrana. Mediante el transporte por microtúbulos, llega al lisosoma y se fusiona gracias a proteínas SNARE y el complejo HOPS. Las hidrolasas ácidas degradan la membrana interna y el material capturado, liberando nutrientes elementales de regreso al citosol.",
+                molecules: ["Autofagosoma (Doble membrana)", "Lisosoma (V-ATPasa y LAMP1)", "Proteínas SNAREs (STX17/VAMP8)", "Hidrolasas ácidas (Cathepsins)"]
+            }
+        };
+
+        this.offlineCharts = false;
+        this.initDOM();
+        this.initCharts();
+        this.bindEvents();
+        this.updateDOM();
+    }
+
+    initDOM() {
+        this.btnCanonical = document.getElementById('btn-mode-canonical');
+        this.btnFlavonoid = document.getElementById('btn-mode-flavonoid');
+        
+        this.controlsCanonical = document.getElementById('controls-canonical');
+        this.controlsFlavonoid = document.getElementById('controls-flavonoid');
+
+        this.stepNumText = document.getElementById('current-step-num');
+        this.stepProgressBar = document.getElementById('step-progress-bar');
+        this.stepTitle = document.getElementById('step-title');
+        this.stepText = document.getElementById('step-text');
+        this.stepMolecules = document.getElementById('step-molecules');
+        this.btnPrev = document.getElementById('player-prev');
+        this.btnNext = document.getElementById('player-next');
+        this.btnPlay = document.getElementById('player-play');
+
+        this.sliderRutin = document.getElementById('slider-rutin');
+        this.valRutin = document.getElementById('val-rutin');
+        this.sliderRos = document.getElementById('slider-ros');
+        this.valRos = document.getElementById('val-ros');
+        this.btnMitophagy = document.getElementById('btn-trigger-mitophagy');
+
+        this.nodeSirt1 = document.getElementById('node-sirt1');
+        this.nodeAmpk = document.getElementById('node-ampk');
+        this.nodeMtorc1 = document.getElementById('node-mtorc1');
+        this.nodeUlk1 = document.getElementById('node-ulk1');
+        this.nodePi3k = document.getElementById('node-pi3k');
+
+        this.chkComparative = document.getElementById('chk-comparative');
+        this.btnExportData = document.getElementById('btn-export-data');
+    }
+
+    initCharts() {
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+            Chart.defaults.color = "#64748B";
+            
+            const chartOptions = (title) => ({
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: title, color: '#0F172A', font: { size: 10, weight: 'bold' }, align: 'start', padding: 4 }
+                },
+                scales: {
+                    x: { display: false },
+                    y: { 
+                        beginAtZero: true, 
+                        suggestedMax: 100, 
+                        grid: { color: '#F1F5F9' },
+                        ticks: { font: { size: 8 } }
+                    }
+                }
+            });
+
+            this.chartLipid = new Chart(document.getElementById('chart-lipid-ratio').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: Array(50).fill(''),
+                    datasets: [{
+                        data: Array(50).fill(0),
+                        borderColor: '#22C55E',
+                        backgroundColor: 'rgba(34, 197, 94, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: chartOptions('LIPIDACIÓN LC3-II (%)')
+            });
+
+            this.chartClearance = new Chart(document.getElementById('chart-clearance-flux').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: Array(50).fill(''),
+                    datasets: [{
+                        data: Array(50).fill(0),
+                        borderColor: '#06B6D4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: chartOptions('FLUJO DE DEGRADACIÓN (NETO)')
+            });
+
+            this.chartLysosome = new Chart(document.getElementById('chart-lysosome-health').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: Array(50).fill(''),
+                    datasets: [{
+                        data: Array(50).fill(100),
+                        borderColor: '#EC4899',
+                        backgroundColor: 'rgba(236, 72, 153, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: chartOptions('INTEGRIDAD LISOSOMAL (%)')
+            });
+        } else {
+            console.warn("Chart.js no disponible. Entrando en Modo Offline.");
+            this.offlineCharts = true;
+        }
+    }
+
+    bindEvents() {
+        this.btnCanonical.addEventListener('click', () => this.switchMode('canonical'));
+        this.btnFlavonoid.addEventListener('click', () => this.switchMode('flavonoid'));
+
+        this.btnPrev.addEventListener('click', () => this.changeStep(-1));
+        this.btnNext.addEventListener('click', () => this.changeStep(1));
+        this.btnPlay.addEventListener('click', () => {
+            this.sim.isPlayingCanonical = !this.sim.isPlayingCanonical;
+            this.btnPlay.classList.toggle('play-active', this.sim.isPlayingCanonical);
+        });
+
+        this.sliderRutin.addEventListener('input', (e) => {
+            this.sim.rutin = parseInt(e.target.value);
+            this.valRutin.innerHTML = `${this.sim.rutin} <span class="unit">μM</span>`;
+            this.updateEffectBadges();
+        });
+        
+        this.sliderRos.addEventListener('input', (e) => {
+            this.sim.ros = parseInt(e.target.value);
+            this.valRos.innerHTML = `${this.sim.ros} <span class="unit">%</span>`;
+        });
+
+        this.btnMitophagy.addEventListener('click', () => {
+            this.sim.mitophagyRequested = true;
+        });
+
+        // Evento Modo Comparativo
+        this.chkComparative.addEventListener('change', () => {
+            this.sim.comparativeMode = this.chkComparative.checked;
+            // Si activa comparativo, forzar el modo de simulación libre de flavonoides
+            if (this.sim.comparativeMode && this.sim.currentMode === 'canonical') {
+                this.switchMode('flavonoid');
+            }
+            this.updateDOM();
+        });
+
+        // Evento Exportar Datos
+        this.btnExportData.addEventListener('click', () => this.exportTFGData());
+    }
+
+    switchMode(mode) {
+        this.sim.currentMode = mode;
+        this.sim.singleSim.initEntities();
+        this.sim.controlSim.initEntities();
+        this.sim.treatedSim.initEntities();
+
+        if (mode === 'canonical') {
+            this.sim.comparativeMode = false;
+            this.chkComparative.checked = false;
+            this.btnCanonical.classList.add('active');
+            this.btnCanonical.setAttribute('aria-selected', 'true');
+            this.btnFlavonoid.classList.remove('active');
+            this.btnFlavonoid.setAttribute('aria-selected', 'false');
+            this.controlsCanonical.classList.add('active');
+            this.controlsFlavonoid.classList.remove('active');
+            document.getElementById('status-text').innerText = "Flujo Secuencial Activo";
+        } else {
+            this.btnFlavonoid.classList.add('active');
+            this.btnFlavonoid.setAttribute('aria-selected', 'true');
+            this.btnCanonical.classList.remove('active');
+            this.btnCanonical.setAttribute('aria-selected', 'false');
+            this.controlsFlavonoid.classList.add('active');
+            this.controlsCanonical.classList.remove('active');
+            document.getElementById('status-text').innerText = this.sim.comparativeMode ? "Defensa TFG: Split Screen" : "Simulador Dinámico Libre";
+            this.updateEffectBadges();
+        }
+        this.sim.canonicalStep = 1;
+        this.sim.singleSim.canonicalStep = 1;
+        this.updateDOM();
+    }
+
+    changeStep(dir) {
+        this.sim.canonicalStep += dir;
+        if (this.sim.canonicalStep < 1) this.sim.canonicalStep = 4;
+        if (this.sim.canonicalStep > 4) this.sim.canonicalStep = 1;
+        this.sim.singleSim.canonicalStep = this.sim.canonicalStep;
+        
+        // Resetear la posición y progreso para que el cambio de paso sea responsivo
+        let ph = this.sim.singleSim.canonicalPhagophore;
+        ph.x = ph.startX;
+        ph.y = ph.startY;
+        if (this.sim.canonicalStep === 1) ph.progress = 0;
+        if (this.sim.canonicalStep === 2) ph.progress = 0.1;
+        if (this.sim.canonicalStep === 3) ph.progress = 0.35;
+        if (this.sim.canonicalStep === 4) ph.progress = 0.8;
+        ph.state = ph.progress > 0.25 ? 'elongating' : 'nucleating';
+        
+        this.updateDOM();
+    }
+
+    updateEffectBadges() {
+        const activeBadges = {
+            1: this.sim.rutin > 0,
+            2: this.sim.rutin > 25,
+            3: this.sim.rutin > 40 && this.sim.ros > 30,
+            4: this.sim.rutin > 60
+        };
+
+        document.querySelectorAll('.effect-badge').forEach(badge => {
+            let effId = badge.getAttribute('data-effect');
+            if (activeBadges[effId]) {
+                badge.classList.add('active');
+            } else {
+                badge.classList.remove('active');
+            }
+        });
+    }
+
+    updateDOM() {
+        if (this.sim.currentMode === 'canonical') {
+            let stepData = this.stepsDB[this.sim.canonicalStep];
+            this.stepNumText.innerText = this.sim.canonicalStep;
+            this.stepProgressBar.style.width = `${(this.sim.canonicalStep / 4) * 100}%`;
+            this.stepTitle.innerText = stepData.title;
+            this.stepText.innerText = stepData.text;
+            
+            this.stepMolecules.innerHTML = stepData.molecules
+                .map(m => `<li>${m}</li>`)
+                .join('');
+
+            document.getElementById('step-tooltip').style.display = 'block';
+            document.getElementById('step-tooltip').innerText = `Paso ${this.sim.canonicalStep}: ${stepData.title}`;
+        } else {
+            document.getElementById('step-tooltip').style.display = 'none';
+        }
+
+        // Mostrar / Ocultar el selector comparativo y textos descriptivos
+        if (this.sim.comparativeMode) {
+            document.getElementById('status-text').innerText = "Modo Comparativo: Control vs Tratado";
+        } else {
+            if (this.sim.currentMode === 'flavonoid') {
+                document.getElementById('status-text').innerText = "Simulador Dinámico Libre";
+            }
+        }
+    }
+
+    updatePathwayNodes() {
+        // En modo comparativo, la vía muestra el estado de la célula Tratada
+        let activeSim = this.sim.comparativeMode ? this.sim.treatedSim : this.sim.singleSim;
+        this.nodeSirt1.className = activeSim.sirt1 > 0.1 ? "pathway-node active-sirt1" : "pathway-node";
+        this.nodeAmpk.className = activeSim.ampk > 0.4 ? "pathway-node active-ampk" : "pathway-node";
+        this.nodeMtorc1.className = activeSim.mtorc1 > 0.5 ? "pathway-node" : "pathway-node inhibited active";
+        this.nodeUlk1.className = activeSim.ulk1 > 0.4 ? "pathway-node active-ulk1" : "pathway-node";
+        this.nodePi3k.className = activeSim.pi3k_vps34 > 0.4 ? "pathway-node active-pi3k" : "pathway-node";
+    }
+
+    drawManualChart(canvasId, title, data, color) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const w = rect.width;
+        const h = rect.height;
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(title, 5, 12);
+
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(10, 25); ctx.lineTo(w - 10, 25);
+        ctx.moveTo(10, h - 15); ctx.lineTo(w - 10, h - 15);
+        ctx.stroke();
+
+        if (data.length > 1) {
+            ctx.beginPath();
+            let stepX = (w - 20) / (data.length - 1);
+            ctx.moveTo(10, h - 15 - (data[0] / 100) * (h - 45));
+            for (let i = 1; i < data.length; i++) {
+                let x = 10 + i * stepX;
+                let y = h - 15 - (data[i] / 100) * (h - 45);
+                ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            ctx.lineTo(w - 10, h - 15);
+            ctx.lineTo(10, h - 15);
+            ctx.closePath();
+            ctx.fillStyle = color + '0F'; 
+            ctx.fill();
+        }
+    }
+
+    updateCharts() {
+        let activeSim = this.sim.comparativeMode ? this.sim.treatedSim : this.sim.singleSim;
+
+        if (!this.offlineCharts) {
+            // Sincronizar el historial completo para evitar desalineaciones al cambiar de modo
+            this.chartLipid.data.datasets[0].data = [...activeSim.historyLipid];
+            this.chartLipid.update();
+            
+            this.chartClearance.data.datasets[0].data = [...activeSim.historyClearance];
+            this.chartClearance.update();
+            
+            this.chartLysosome.data.datasets[0].data = [...activeSim.historyLysosome];
+            this.chartLysosome.update();
+        } else {
+            this.drawManualChart('chart-lipid-ratio', 'LIPIDACIÓN LC3-II (%)', activeSim.historyLipid, '#22C55E');
+            this.drawManualChart('chart-clearance-flux', 'FLUJO DE DEGRADACIÓN (NETO)', activeSim.historyClearance, '#06B6D4');
+            this.drawManualChart('chart-lysosome-health', 'INTEGRIDAD LISOSOMAL (%)', activeSim.historyLysosome, '#EC4899');
+        }
+    }
+
+    // EXPORTADOR DE DATOS CINÉTICOS PARA TRABAJO DE FIN DE GRADO (TFG)
+    exportTFGData() {
+        let activeSim = this.sim.comparativeMode ? this.sim.treatedSim : this.sim.singleSim;
+        let condition = this.sim.comparativeMode ? `Estudio Comparativo (Control vs Rutina ${this.sim.rutin} uM)` : `Estudio Individual (Rutina ${this.sim.rutin} uM)`;
+        
+        let report = `==========================================================================
+TRABAJO DE FIN DE GRADO (TFG) - REPORTE DE CINÉTICA DE FLUJO AUTOFÁGICO
+Fecha de Compilación: ${new Date().toLocaleString()}
+Condición de Ensayo: ${condition}
+Nivel de Estrés ROS Inicial: ${this.sim.ros}%
+==========================================================================
+
+MÉTODOS Y MODELADO:
+Ensayo bioquímico in silico mediante integración de tasas de inducción de la
+autofagia celular. El modelo matemático simula la transducción del eje
+SIRT1/AMPK/mTORC1 y el acoplamiento covalente de LC3-I a LC3-II mediado por
+el complejo conjugador ATG12-ATG5. Se evalúa el secuestro de orgánulos mediante
+el receptor p62/SQSTM1 y la degradación lisosomal en autolisosomas.
+
+REFERENCIAS BIBLIOGRÁFICAS CLAVE:
+[1] Klionsky DJ, et al. Guidelines for the use and interpretation of assays 
+    for monitoring autophagy (4th edition). Autophagy. 2021.
+[2] Mizushima N, Levine B. Autophagy in mammalian development and 
+    differentiation. Nat Cell Biol. 2010.
+[3] Zhang Y, et al. SIRT1/AMPK pathway activation by rutin mitigates oxidative 
+    stress-induced lysosomal dysfunction. Food Chem Toxicol. 2017.
+
+DATOS CINÉTICOS COMPILADOS DURANTE LA SIMULACIÓN:
+(Intervalos de tiempo ordenados cronológicamente)
+--------------------------------------------------------------------------
+Intervalo    Ratio LC3-II (%)    Aclaramiento Neto (%)   Integridad Lisosomal (%)
+--------------------------------------------------------------------------
+`;
+
+        for (let i = 0; i < activeSim.historyLength; i++) {
+            let interval = (i + 1).toString().padStart(5, ' ');
+            let ratio = activeSim.historyLipid[i].toFixed(2).toString().padStart(16, ' ');
+            let clearance = activeSim.historyClearance[i].toFixed(2).toString().padStart(20, ' ');
+            let lys = activeSim.historyLysosome[i].toFixed(2).toString().padStart(23, ' ');
+            report += `${interval}${ratio}${clearance}${lys}\n`;
+        }
+
+        report += `--------------------------------------------------------------------------
+FIN DEL REPORTE CIENTÍFICO TFG.
+==========================================================================`;
+
+        // Descargar archivo cliente
+        const blob = new Blob([report], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'autofagia_datos_tfg.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        console.log("Datos del TFG exportados con éxito.");
+    }
+}
+
+
+// ==========================================================================
+// 4. BUCLE DE JUEGO Y ORQUESTACIÓN PRINCIPAL (Doble Simulación)
+// ==========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('cell-canvas');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const canvasWidth = rect.width || 800;
+    
+    // Instanciar el objeto de estado global y los tres modos de simulación celular
+    const globalState = {
+        rutin: 0,
+        ros: 20,
+        comparativeMode: false,
+        currentMode: 'canonical',
+        canonicalStep: 1,
+        mitophagyRequested: false,
+        isPlayingCanonical: true,
+        historyLength: 50,
+        
+        // Células específicas
+        singleSim: new CellSimulation(30, canvasWidth - 30, canvasWidth / 2),
+        controlSim: new CellSimulation(20, canvasWidth / 2 - 20, canvasWidth / 4),
+        treatedSim: new CellSimulation(canvasWidth / 2 + 20, canvasWidth - 20, 3 * canvasWidth / 4)
+    };
+
+    // Forzar rutin = 0 en control y sincronizar modos
+    globalState.controlSim.rutin = 0;
+
+    const renderer = new CanvasRenderEngine(canvas, globalState);
+    const ui = new UIController(globalState, renderer);
+
+    let lastTime = performance.now();
+    let chartTick = 0;
+
+    function gameLoop(currentTime) {
+        let dt = (currentTime - lastTime) / 16.666;
+        if (dt > 4) dt = 4;
+        lastTime = currentTime;
+
+        // Sincronizar parámetros interactivos de la interfaz a los objetos de simulación
+        if (globalState.comparativeMode) {
+            // Sincronizar treated cell
+            globalState.treatedSim.rutin = globalState.rutin;
+            globalState.treatedSim.ros = globalState.ros;
+            globalState.treatedSim.currentMode = globalState.currentMode;
+            if (globalState.mitophagyRequested) {
+                globalState.treatedSim.mitophagyRequested = true;
+                globalState.mitophagyRequested = false;
+            }
+
+            // Sincronizar control cell
+            globalState.controlSim.rutin = 0; // Obligatorio control
+            globalState.controlSim.ros = globalState.ros;
+            globalState.controlSim.currentMode = globalState.currentMode;
+
+            // Actualizar ambas células en paralelo
+            globalState.controlSim.update(dt);
+            globalState.treatedSim.update(dt);
+        } else {
+            // Sincronizar single cell
+            globalState.singleSim.rutin = globalState.rutin;
+            globalState.singleSim.ros = globalState.ros;
+            globalState.singleSim.currentMode = globalState.currentMode;
+            globalState.singleSim.canonicalStep = globalState.canonicalStep;
+            globalState.singleSim.isPlayingCanonical = globalState.isPlayingCanonical;
+            
+            if (globalState.mitophagyRequested) {
+                globalState.singleSim.mitophagyRequested = true;
+                globalState.mitophagyRequested = false;
+            }
+
+            globalState.singleSim.update(dt);
+        }
+
+        // Renderizar Lienzo central
+        renderer.draw();
+        
+        // Actualizar UI
+        ui.updatePathwayNodes();
+
+        // Actualizar analíticas cinéticas
+        chartTick++;
+        if (chartTick >= 15) {
+            ui.updateCharts();
+            chartTick = 0;
+        }
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    requestAnimationFrame(gameLoop);
+    console.log("Orquestador General TFG Inicializado Correctamente.");
+});
+
+</script>
+</body>
+</html>
